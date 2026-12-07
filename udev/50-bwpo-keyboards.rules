@@ -2,7 +2,7 @@
 # rev3, so that this user can flash it without root. The ID75 needs no rule,
 # because its RP2040 bootloader shows up as a drive that the desktop mounts.
 #
-# To install this file, copy it to /etc/udev/rules.d/, then run
+# To use the rule, install this file in /etc/udev/rules.d/, then run
 # udevadm control --reload as root.
 
 SUBSYSTEMS=="usb", ATTRS{idVendor}=="0483", ATTRS{idProduct}=="df11", TAG+="uaccess"

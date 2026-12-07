@@ -41,8 +41,9 @@ layers:
   keycodes that this keyboard layout turns into bwpo
 
 The `xkb` folder at the root of this repository contains the `bwpo(ortho)`
-keyboard layout. To install it on Linux, copy or symlink that folder to
-`~/.config/xkb`.
+keyboard layout. On Linux with Wayland, install the content of that folder in
+`~/.config/xkb` for your account, or in `/etc/xkb` for every account and the
+login screen. X does not read these folders.
 
 The Compose key sends Menu, which the `bwpo(ortho)` keyboard layout turns into
 Compose. With another keyboard layout, the xkb option `compose:menu` does the

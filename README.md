@@ -15,11 +15,11 @@ compiles together with a separate clone of
 - [`users/bwpo`](users/bwpo/readme.md) holds the code shared by the keymaps
   named `bwpo`
 - `xkb` holds the `bwpo(ortho)` keyboard layout for Linux hosts. The readmes of
-  the keymaps describe how to install it
+  the keymaps say where to install it
 - `xorg` holds the X configuration of the bwpo keyboards. The comments of
-  `50-bwpo-keyboards.conf` describe how to install it
+  `50-bwpo-keyboards.conf` say where to install it
 - `udev` holds the udev rules that give access to the bootloader of the Preonic.
-  The comments of `50-bwpo-keyboards.rules` describe how to install it
+  The comments of `50-bwpo-keyboards.rules` say where to install it
 - `qmk.json` lists the build targets, each made of a keyboard and a keymap
 
 ## Build with GitHub
