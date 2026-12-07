@@ -6,4 +6,4 @@ nu = "0.117.0"
 
 [tasks.lint]
 description = "Check the syntax of the Nushell scripts of the mise tasks and of their modules"
-run = "nu -c 'glob mise-tasks/**/*.nu | each {|script| nu-check --debug $script } | ignore'"
+run = "nu -c 'for script in (glob mise-tasks/**/*.nu) { nu-check --debug $script }'"
