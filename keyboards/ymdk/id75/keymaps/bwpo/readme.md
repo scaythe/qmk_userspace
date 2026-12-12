@@ -58,8 +58,15 @@ The Compose key sends Menu, which the `bwpo(ortho)` keyboard layout turns into
 Compose. With another keyboard layout, the xkb option `compose:menu` does the
 same.
 
-The Lock key sends Super+End. The desktop must bind this shortcut to locking the
-session.
+The Lock key sends the screen lock key of the USB HID standard, which Linux
+names `KEY_SCREENLOCK` and xkb `XF86ScreenSaver`. The desktop must bind this key
+to locking the session. GNOME reads `XF86ScreenSaver` in a shortcut as
+`XF86Screensaver`, another key, because it ignores case in key names. In GNOME,
+bind the key by its xkb keycode, `0xa0`:
+
+```sh
+gsettings set org.gnome.settings-daemon.plugins.media-keys screensaver "['<Super>l', '0xa0']"
+```
 
 ## Layers
 

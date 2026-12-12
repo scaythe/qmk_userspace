@@ -36,7 +36,12 @@ enum id75_layers {
 #define BWPO_FA TO(_BWPO_FOR_AZERTY)
 #define BWPO_FC TO(_BWPO_FOR_CUSTOM)
 
-#define LOCK_SCREEN LGUI(KC_END)
+enum id75_keycodes {
+    LOCK_SCREEN = SAFE_RANGE,
+};
+
+// Consumer usage that reports no consumer key pressed
+#define NO_CONSUMER_USAGE 0
 
 // clang-format off
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
@@ -208,3 +213,16 @@ const key_override_t *key_overrides[] = {
     &bfa_colon_override,
     &bfa_question_override,
 };
+
+// The Lock key sends the AL Terminal Lock/Screensaver usage of the Consumer page,
+// which does not depend on the keyboard layout of the host. QMK has no keycode
+// for this usage.
+bool process_record_keymap(uint16_t keycode, keyrecord_t *record) {
+    if (keycode != LOCK_SCREEN) return true;
+
+    if (record->event.pressed)
+        host_consumer_send(AL_LOCK);
+    else
+        host_consumer_send(NO_CONSUMER_USAGE);
+    return false;
+}

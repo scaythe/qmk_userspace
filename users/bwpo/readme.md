@@ -2,6 +2,9 @@
 
 Code shared by the bwpo keymaps. QMK builds it with every keymap named `bwpo`.
 
+`bwpo.c` defines `process_record_user`. A keymap processes its own keycodes in a
+`process_record_keymap` function, with the same signature and return value.
+
 ## Layer keys
 
 `layer_keys.c` handles the OSL and MO keys of the keymaps in place of QMK:
