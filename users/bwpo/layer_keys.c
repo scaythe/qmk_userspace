@@ -52,7 +52,7 @@ static bool is_modifier_key(uint16_t keycode);
 #ifdef PENDING_LAYER_TIMES_OUT
 static bool has_pending_layer_key(void);
 #endif
-static bool          process_other_key(uint16_t keycode, keyrecord_t *record);
+static bool          process_other_key(keyrecord_t *record);
 static void          press_layer_key(uint16_t keycode, keypos_t position);
 static uint8_t       get_key_layer(uint16_t keycode);
 static void          release_layer_key(keypos_t position, uint16_t tapping_term);
@@ -65,12 +65,11 @@ static layer_key_t  *find_held_layer_key(keypos_t position);
 static bool          leaves_layer_pending(const layer_key_t *key, uint16_t tapping_term);
 static bool          is_layer_held_by_another_key(const layer_key_t *key);
 static void          remove_layer_key(const layer_key_t *key);
-static void          forget_layer_keys(void);
 static void          apply_layer_keys(void);
 static layer_state_t get_layer_keys_state(void);
 
 bool process_layer_keys(uint16_t keycode, keyrecord_t *record) {
-    if (!is_layer_key(keycode)) return process_other_key(keycode, record);
+    if (!is_layer_key(keycode)) return process_other_key(record);
     if (record->event.pressed)
         press_layer_key(keycode, record->event.key);
     else
@@ -110,11 +109,8 @@ static bool has_pending_layer_key(void) {
 }
 #endif
 
-// A TO key turns off every layer, those of the layer keys included
-static bool process_other_key(uint16_t keycode, keyrecord_t *record) {
-    if (!record->event.pressed) return true;
-    mark_other_key_pressed();
-    if (IS_QK_TO(keycode)) forget_layer_keys();
+static bool process_other_key(keyrecord_t *record) {
+    if (record->event.pressed) mark_other_key_pressed();
     return true;
 }
 
@@ -202,11 +198,6 @@ static void remove_layer_key(const layer_key_t *key) {
     for (uint8_t i = index; i + 1 < layer_key_count; i++)
         layer_keys[i] = layer_keys[i + 1];
     layer_key_count--;
-}
-
-static void forget_layer_keys(void) {
-    layer_key_count = 0;
-    applied_layers  = 0;
 }
 
 static void apply_layer_keys(void) {

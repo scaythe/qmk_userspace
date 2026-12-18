@@ -30,7 +30,6 @@ Code shared by the bwpo keymaps. QMK builds it with every keymap named `bwpo`.
 - A tap on a key of the pending layer cancels that layer. Holding that key
   applies the layer until its release
 - A tap on an OSL key does nothing when a held key already applies its layer
-- A TO key ends the layers of every layer key
 
 ## One-shot modifiers
 
