@@ -15,6 +15,8 @@
  */
 #include QMK_KEYBOARD_H
 
+// The EEPROM holds the number of the saved base layer, so a change in the order
+// of these layers can change the layer that the keyboard starts on
 enum id75_layers {
     _QWERTY,
     _Q_SYMB,
@@ -32,9 +34,13 @@ enum id75_layers {
 #define O_RSFT OSM(MOD_RSFT)
 #define O_RALT OSM(MOD_RALT)
 
-#define QWERTY TO(_QWERTY)
-#define BWPO_FA TO(_BWPO_FOR_AZERTY)
-#define BWPO_FC TO(_BWPO_FOR_CUSTOM)
+#define QWERTY DF(_QWERTY)
+#define BWPO_FA DF(_BWPO_FOR_AZERTY)
+#define BWPO_FC DF(_BWPO_FOR_CUSTOM)
+
+#define SAVE_QW PDF(_QWERTY)
+#define SAVE_FA PDF(_BWPO_FOR_AZERTY)
+#define SAVE_FC PDF(_BWPO_FOR_CUSTOM)
 
 enum id75_keycodes {
     LOCK_SCREEN = SAFE_RANGE,
@@ -182,7 +188,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * |------+------+------+------+------+------+------+------+------+------+------+------+------+------+------|
  * |      |      |      |      |      |      |      |      |      |      |QWERTY|BWPO A|BWPO C|      |      |
  * |------+------+------+------+------+------+------+------+------+------+------+------+------+------+------|
- * |      |      |      |      |      |      |      |      |      |      |      |      |      |      |      |
+ * |      |      |      |      |      |      |      |      |      |      |Save Q|Save A|Save C|      |      |
  * |------+------+------+------+------+------+------+------+------+------+------+------+------+------+------|
  * |      |      |      |      |      |      |      |      |      |      |      |      |      |      |      |
  * `--------------------------------------------------------------------------------------------------------'
@@ -191,7 +197,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
   XXXXXXX, QK_BOOT, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
   XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, QWERTY,  BWPO_FA, BWPO_FC, XXXXXXX, XXXXXXX,
-  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
+  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, SAVE_QW, SAVE_FA, SAVE_FC, XXXXXXX, XXXXXXX,
   XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX
 )
 };

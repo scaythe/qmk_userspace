@@ -16,6 +16,8 @@
 
 #include QMK_KEYBOARD_H
 
+// The EEPROM holds the number of the saved base layer, so a change in the order
+// of these layers can change the layer that the keyboard starts on
 enum preonic_layers {
     _QWERTY,
     _Q_SYMB,
@@ -36,9 +38,13 @@ enum preonic_layers {
 #define O_RSFT OSM(MOD_RSFT)
 #define O_RALT OSM(MOD_RALT)
 
-#define QWERTY TO(_QWERTY)
-#define BWPO_FA TO(_BWPO_FOR_AZERTY)
-#define BWPO_FC TO(_BWPO_FOR_CUSTOM)
+#define QWERTY DF(_QWERTY)
+#define BWPO_FA DF(_BWPO_FOR_AZERTY)
+#define BWPO_FC DF(_BWPO_FOR_CUSTOM)
+
+#define SAVE_QW PDF(_QWERTY)
+#define SAVE_FA PDF(_BWPO_FOR_AZERTY)
+#define SAVE_FC PDF(_BWPO_FOR_CUSTOM)
 
 // clang-format off
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
@@ -200,7 +206,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * |------+------+------+------+------+-------------+------+------+------+------+------|
  * |      |      |      |      |      |      |      |QWERTY|BWPO A|BWPO C|      |      |
  * |------+------+------+------+------+------|------+------+------+------+------+------|
- * |      |      |      |      |      |      |      |      |      |      |      |      |
+ * |      |      |      |      |      |      |      |Save Q|Save A|Save C|      |      |
  * |------+------+------+------+------+------+------+------+------+------+------+------|
  * |      |      |      |      |      |             |      |      |      |      |      |
  * `-----------------------------------------------------------------------------------'
@@ -209,7 +215,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   KC_F1,   KC_F2,   KC_F3,   KC_F4,   KC_F5,   KC_F6,   KC_F7,   KC_F8,   KC_F9,   KC_F10,  KC_F11,  KC_F12,  \
   XXXXXXX, QK_BOOT, DB_TOGG, AU_TOGG, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, KC_DEL,  \
   XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, QWERTY,  BWPO_FA, BWPO_FC, XXXXXXX, XXXXXXX, \
-  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, \
+  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, SAVE_QW, SAVE_FA, SAVE_FC, XXXXXXX, XXXXXXX, \
   XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX  \
 )
 };

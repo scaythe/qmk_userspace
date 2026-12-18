@@ -39,15 +39,21 @@ in bootloader mode.
 
 ## Host keyboard layout
 
-The default layer sends the keys of a standard QWERTY keyboard, for a host that
-uses a QWERTY keyboard layout. Keys on the Adjust layer switch to the following
-layers:
+Each base layer sends the keys for a keyboard layout of the host:
 
-- QWERTY is the default layer
+- QWERTY sends the keys of a standard QWERTY keyboard, for a host that uses a
+  QWERTY keyboard layout
 - BWPO C is for a host that uses the `bwpo(ortho)` keyboard layout. It sends the
   QWERTY keycodes that this keyboard layout turns into bwpo
 - BWPO A is for a host that uses a standard AZERTY keyboard layout. It sends the
   keycodes that this keyboard layout turns into bwpo
+
+The QWERTY, BWPO A and BWPO C keys of the Adjust layer switch to their base
+layer until the ID75 restarts. The Save Q, Save A and Save C keys below them
+also save their base layer in the EEPROM, and the ID75 starts on the saved base
+layer. With an EEPROM that holds no saved base layer, it starts on QWERTY. A
+flash keeps the saved base layer. The EEPROM holds the number of this layer, so
+after a change in the order of the layers, press a Save key again.
 
 The `xkb` folder at the root of this repository contains the `bwpo(ortho)`
 keyboard layout. On Linux with Wayland, install the content of that folder in
@@ -70,7 +76,7 @@ gsettings set org.gnome.settings-daemon.plugins.media-keys screensaver "['<Super
 
 ## Layers
 
-- The two Symbol keys of the thumb row activate a symbol layer. On the default
+- The two Symbol keys of the thumb row activate a symbol layer. On the QWERTY
   layer, this symbol layer holds the US keys that the grid lacks. On the BWPO C
   layer, the Symbol keys send right Alt instead, which the `bwpo(ortho)`
   keyboard layout uses as AltGr
