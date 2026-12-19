@@ -122,7 +122,7 @@
         "Ctrl",
         "Sys",
         "Alt",
-        "&dArr;",
+        "&uArr;",
         "AltGr",
         {
             "a": 4
@@ -142,7 +142,7 @@
         },
         "Enter",
         "AltGr",
-        "&dArr;",
+        "&uArr;",
         "Alt",
         "Sys",
         "Ctrl"
@@ -152,66 +152,66 @@
             "a": 4,
             "d": true
         },
-        "\nLower"
+        "\nNavNum"
     ],
     [
         {
             "a": 7
         },
-        "F13",
-        "F14",
-        "F15",
-        "F16",
-        "F17",
-        "F18",
-        "Num Lock",
-        "Adjust",
-        "",
-        "F19",
-        "F20",
-        "F21",
-        "F22",
-        "F23",
-        "F24"
-    ],
-    [
-        "F1",
-        "F2",
-        "F3",
-        "F4",
-        "F5",
-        "F6",
+        "Esc",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "Print Scr",
+        "Lock",
+        "Play Pause",
+        "6",
         "7",
         "8",
         "9",
-        "F7",
-        "F8",
-        "F9",
-        "F10",
-        "F11",
-        "F12"
+        "0",
+        "F13"
     ],
     [
-        "Back Space",
-        "Â",
-        "Û",
-        "Î",
-        {
-            "n": true
-        },
-        "Ê",
-        "Ô",
-        "4",
-        "5",
-        "6",
-        "Page Up",
-        {
-            "n": true
-        },
+        "Tab",
+        "Esc",
         "Home",
         "Up",
         "End",
-        "F13",
+        "Page Up",
+        "Page Up",
+        "Insert",
+        "Home",
+        "Num Lock",
+        "7",
+        "8",
+        "9",
+        "/",
+        "Comp ose"
+    ],
+    [
+        "Back Space",
+        "Select All",
+        "Left",
+        "Down",
+        {
+            "n": true
+        },
+        "Right",
+        "Page Down",
+        "Page Down",
+        "Up",
+        "End",
+        "-",
+        {
+            "n": true
+        },
+        "4",
+        "5",
+        "6",
+        "0",
         "Delete"
     ],
     [
@@ -220,33 +220,137 @@
         "Cut",
         "Copy",
         "Paste",
-        "Ù",
-        "1",
+        "Redo",
+        "Left",
         {
             "n": true
         },
-        "2",
-        "3",
-        "Page Down",
-        "Left",
         "Down",
         "Right",
-        "",
+        ",",
+        "1",
+        "2",
+        "3",
+        ".",
         "Shift"
     ],
     [
         "Ctrl",
         "Sys",
         "Alt",
-        "&dArr;",
+        "Function",
         "AltGr",
         "Space",
         "Enter",
+        "Caps",
+        "Space",
+        "Enter",
+        "AltGr",
+        "Function",
+        "Alt",
+        "Sys",
+        "Ctrl"
+    ],
+    [
+        {
+            "a": 4,
+            "d": true
+        },
+        "\nFunction"
+    ],
+    [
+        {
+            "a": 7
+        },
+        "Esc",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "Print Scr",
+        "Lock",
+        "Play Pause",
+        "6",
+        "7",
+        "8",
+        "9",
         "0",
+        "F13"
+    ],
+    [
+        "Tab",
+        "F1",
+        "F2",
+        "F3",
+        "F4",
+        "Lock",
+        "Page Up",
+        "Insert",
+        "Home",
+        "Print Scr",
+        "Ô",
+        "",
+        "Ù",
+        "Scroll Lock",
+        "Comp ose"
+    ],
+    [
+        "Back Space",
+        "F5",
+        "F6",
+        "F7",
+        {
+            "n": true
+        },
+        "F8",
+        "Play Pause",
+        "Page Down",
+        "Up",
+        "End",
+        "Insert",
+        {
+            "n": true
+        },
+        "Ê",
+        "Î",
+        "Û",
+        "Â",
+        "Delete"
+    ],
+    [
+        "Shift",
+        "F9",
+        "F10",
+        "F11",
+        "F12",
+        "F13",
+        "Left",
+        {
+            "n": true
+        },
+        "Down",
+        "Right",
+        "Redo",
+        "Paste",
+        "Copy",
+        "Cut",
+        "Undo",
+        "Shift"
+    ],
+    [
+        "Ctrl",
+        "Sys",
+        "Alt",
+        "Adjust",
+        "AltGr",
+        "Space",
+        "Enter",
+        "Caps",
         "Space",
         "Enter",
         "AltGr",
-        "&dArr;",
+        "Adjust",
         "Alt",
         "Sys",
         "Ctrl"

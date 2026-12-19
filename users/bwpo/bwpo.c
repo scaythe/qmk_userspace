@@ -12,6 +12,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "consumer_keys.h"
 #include "layer_keys.h"
 #include "oneshot_mods.h"
 
@@ -23,7 +24,7 @@ __attribute__((weak)) bool process_record_keymap(uint16_t keycode, keyrecord_t *
 // The layer keys see every key, those of the keymap included, to tell a tap from
 // a hold.
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
-    return process_layer_keys(keycode, record) && process_record_keymap(keycode, record) && process_oneshot_mods(keycode, record);
+    return process_layer_keys(keycode, record) && process_record_keymap(keycode, record) && process_consumer_keys(keycode, record) && process_oneshot_mods(keycode, record);
 }
 
 void post_process_record_user(uint16_t keycode, keyrecord_t *record) {

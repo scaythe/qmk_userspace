@@ -15,6 +15,7 @@
  */
 
 #include QMK_KEYBOARD_H
+#include "consumer_keys.h"
 
 // The EEPROM holds the number of the saved base layer, so a change in the order
 // of these layers can change the layer that the keyboard starts on
@@ -25,16 +26,16 @@ enum preonic_layers {
     _BFA_SYMB,
     _QWERTY,
     _Q_SYMB,
-    _LOWER,
-    _BWPO_LOWER,
-    _RAISE,
-    _BWPO_RAISE,
+    _NAVNUM,
+    _FUNCTION,
+    _BWPO_FUNCTION,
     _ADJUST,
 };
 
-// Holding Lower then Raise, or Raise then Lower, activates the Adjust layer.
-#define LOWER OSL(_LOWER)
-#define RAISE OSL(_RAISE)
+// A Raise key pressed again while NavNum is pending activates the Function
+// layer, and a third press activates the Adjust layer.
+#define RAISE OSL(_NAVNUM)
+#define FUNCTION OSL(_FUNCTION)
 #define ADJUST MO(_ADJUST)
 
 #define O_LSFT OSM(MOD_LSFT)
@@ -64,7 +65,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * |------+------+------+------+------+------|------+------+------+------+------+------|
  * |Shift |   Z  |   X  |   C  |   V  |   B  |   N  |   M  |   ,  |   .  |   /  |Shift |
  * |------+------+------+------+------+------+------+------+------+------+------+------|
- * | Ctrl | GUI  | LAlt |Lower | RAlt |Space |Enter | RAlt |Raise | LAlt | GUI  | Ctrl |
+ * | Ctrl | GUI  | LAlt |Raise | RAlt |Space |Enter | RAlt |Raise | LAlt | GUI  | Ctrl |
  * `-----------------------------------------------------------------------------------'
  */
 [_HOST] = LAYOUT_preonic_grid( \
@@ -72,13 +73,12 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   KC_TAB,  KC_Q,    KC_W,    KC_E,  KC_R,   KC_T,   KC_Y,   KC_U,   KC_I,    KC_O,    KC_P,    KC_APP,  \
   KC_BSPC, KC_A,    KC_S,    KC_D,  KC_F,   KC_G,   KC_H,   KC_J,   KC_K,    KC_L,    KC_SCLN, KC_DEL,  \
   O_LSFT,  KC_Z,    KC_X,    KC_C,  KC_V,   KC_B,   KC_N,   KC_M,   KC_COMM, KC_DOT,  KC_SLSH, O_RSFT,  \
-  KC_LCTL, KC_LGUI, KC_LALT, LOWER, O_RALT, KC_SPC, KC_ENT, O_RALT, RAISE,   KC_LALT, KC_RGUI, KC_RCTL  \
+  KC_LCTL, KC_LGUI, KC_LALT, RAISE, O_RALT, KC_SPC, KC_ENT, O_RALT, RAISE,   KC_LALT, KC_RGUI, KC_RCTL  \
 ),
 
 /* bwpo
  * The keys of the host layer, for a host that uses the bwpo(ortho) xkb layout.
- * With this base layer, the bwpo lower and bwpo raise layers complete the Lower
- * and Raise layers.
+ * With this base layer, the bwpo function layer completes the Function layer.
  */
 [_BWPO] = LAYOUT_preonic_grid( \
   _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, \
@@ -98,7 +98,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * |------+------+------+------+------+------|------+------+------+------+------+------|
  * |Shift |   "  |   Y  |   X  |   .  |   K  |   '  |   Q  |   G  |   H  |   F  |Shift |
  * |------+------+------+------+------+------+------+------+------+------+------+------|
- * | Ctrl | GUI  | LAlt |Lower |Symbol|Space |Enter |Symbol|Raise | LAlt | GUI  | Ctrl |
+ * | Ctrl | GUI  | LAlt |Raise |Symbol|Space |Enter |Symbol|Raise | LAlt | GUI  | Ctrl |
  * `-----------------------------------------------------------------------------------'
  */
 [_BWPO_FOR_AZERTY] = LAYOUT_preonic_grid( \
@@ -140,7 +140,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * |------+------+------+------+------+------|------+------+------+------+------+------|
  * |Shift |   Z  |   X  |   C  |   V  |   B  |   N  |   M  |   ,  |   .  |   /  |Shift |
  * |------+------+------+------+------+------+------+------+------+------+------+------|
- * | Ctrl | GUI  | LAlt |Lower |Symbol|Space |Enter |Symbol|Raise | LAlt | GUI  | Ctrl |
+ * | Ctrl | GUI  | LAlt |Raise |Symbol|Space |Enter |Symbol|Raise | LAlt | GUI  | Ctrl |
  * `-----------------------------------------------------------------------------------'
  */
 [_QWERTY] = LAYOUT_preonic_grid( \
@@ -172,95 +172,74 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______  \
 ),
 
-/* Lower
+/* NavNum
  * ,-----------------------------------------------------------------------------------.
- * |  F13 |  F14 |  F15 |  F16 |  F17 |  F18 |  F19 |  F20 |  F21 |  F22 |  F23 |  F24 |
- * |------+------+------+------+------+-------------+------+------+------+------+------|
- * |  F1  |  F2  |  F3  |  F4  |  F5  |  F6  |  F7  |  F8  |  F9  |  F10 |  F11 |  F12 |
- * |------+------+------+------+------+-------------+------+------+------+------+------|
- * |      | XXXX | XXXX | XXXX | Play | Esc  | PgUp | Home |  Up  |  End |Insert|      |
- * |------+------+------+------+------+------|------+------+------+------+------+------|
- * |      | XXXX | XXXX | XXXX | XXXX |  F13 | PgDn | Left | Down |Right |PrtScr|      |
+ * |      |      |      |      |      |      |      |      |      |      |      |      |
  * |------+------+------+------+------+------+------+------+------+------+------+------|
- * |      |      |      |      |      |      |      |      |Adjust|      |      |      |
+ * |      |  Esc | Home |  Up  |  End | PgUp |NumLck|   7  |   8  |   9  |   /  |      |
+ * |------+------+------+------+------+-------------+------+------+------+------+------|
+ * |      |SelAll| Left | Down |Right | PgDn |   -  |   4  |   5  |   6  |   0  |      |
+ * |------+------+------+------+------+------|------+------+------+------+------+------|
+ * |      | Undo |  Cut | Copy |Paste | Redo |   ,  |   1  |   2  |   3  |   .  |      |
+ * |------+------+------+------+------+------+------+------+------+------+------+------|
+ * |      |      |      | Func |      |      |      |      | Func |      |      |      |
  * `-----------------------------------------------------------------------------------'
  */
-[_LOWER] = LAYOUT_preonic_grid( \
-  KC_F13,  KC_F14,     KC_F15,     KC_F16,     KC_F17,     KC_F18,  KC_F19,  KC_F20,  KC_F21,  KC_F22,  KC_F23,  KC_F24,  \
-  KC_F1,   KC_F2,      KC_F3,      KC_F4,      KC_F5,      KC_F6,   KC_F7,   KC_F8,   KC_F9,   KC_F10,  KC_F11,  KC_F12,  \
-  _______, XXXXXXX,    XXXXXXX,    XXXXXXX,    KC_MPLY,    KC_ESC,  KC_PGUP, KC_HOME, KC_UP,   KC_END,  KC_INS,  _______, \
-  _______, XXXXXXX,    XXXXXXX,    XXXXXXX,    XXXXXXX,    KC_F13,  KC_PGDN, KC_LEFT, KC_DOWN, KC_RGHT, KC_PSCR, _______, \
-  _______, _______,    _______,    _______,    _______,    _______, _______, _______, ADJUST,  _______, _______, _______  \
+[_NAVNUM] = LAYOUT_preonic_grid( \
+  _______, _______,    _______, _______,  _______, _______, _______, _______, _______,  _______, _______, _______, \
+  _______, KC_ESC,     KC_HOME, KC_UP,    KC_END,  KC_PGUP, KC_NUM,  KC_KP_7, KC_KP_8,  KC_KP_9, KC_PSLS, _______, \
+  _______, SELECT_ALL, KC_LEFT, KC_DOWN,  KC_RGHT, KC_PGDN, KC_PMNS, KC_KP_4, KC_KP_5,  KC_KP_6, KC_KP_0, _______, \
+  _______, KC_UNDO,    KC_CUT,  KC_COPY,  KC_PSTE, KC_AGIN, KC_PCMM, KC_KP_1, KC_KP_2,  KC_KP_3, KC_PDOT, _______, \
+  _______, _______,    _______, FUNCTION, _______, _______, _______, _______, FUNCTION, _______, _______, _______  \
 ),
 
-/* bwpo lower
- * Completes the Lower layer on the bwpo base layer. Undo, Cut, Copy and Paste
- * send Ctrl with the keys of z, x, c and v in the bwpo(ortho) xkb layout.
+/* Function (Raise twice)
  * ,-----------------------------------------------------------------------------------.
  * |      |      |      |      |      |      |      |      |      |      |      |      |
  * |------+------+------+------+------+------+------+------+------+------+------+------|
- * |      |      |      |      |      |      |      |      |      |      |      |      |
+ * |      |  F1  |  F2  |  F3  |  F4  | Lock |PrtScr| XXXX | XXXX | XXXX |ScrLck|      |
  * |------+------+------+------+------+-------------+------+------+------+------+------|
- * |      |      |      |      |      |      |      |      |      |      |      |      |
+ * |      |  F5  |  F6  |  F7  |  F8  | Play |Insert| XXXX | XXXX | XXXX | XXXX |      |
  * |------+------+------+------+------+------|------+------+------+------+------+------|
- * |      | Undo |  Cut | Copy |Paste |      |      |      |      |      |      |      |
+ * |      |  F9  |  F10 |  F11 |  F12 |  F13 | XXXX | XXXX | XXXX | XXXX | XXXX |      |
  * |------+------+------+------+------+------+------+------+------+------+------+------|
- * |      |      |      |      |      |      |      |      |      |      |      |      |
+ * |      |      |      |Adjust|      |      |      |      |Adjust|      |      |      |
  * `-----------------------------------------------------------------------------------'
  */
-[_BWPO_LOWER] = LAYOUT_preonic_grid( \
-  _______, _______,    _______,    _______,    _______,    _______, _______, _______, _______, _______, _______, _______, \
-  _______, _______,    _______,    _______,    _______,    _______, _______, _______, _______, _______, _______, _______, \
-  _______, _______,    _______,    _______,    _______,    _______, _______, _______, _______, _______, _______, _______, \
-  _______, LCTL(KC_T), LCTL(KC_C), LCTL(KC_H), LCTL(KC_U), _______, _______, _______, _______, _______, _______, _______, \
-  _______, _______,    _______,    _______,    _______,    _______, _______, _______, _______, _______, _______, _______  \
+[_FUNCTION] = LAYOUT_preonic_grid( \
+  _______, _______, _______, _______, _______, _______,     _______, _______, _______, _______, _______, _______, \
+  _______, KC_F1,   KC_F2,   KC_F3,   KC_F4,   LOCK_SCREEN, KC_PSCR, XXXXXXX, XXXXXXX, XXXXXXX, KC_SCRL, _______, \
+  _______, KC_F5,   KC_F6,   KC_F7,   KC_F8,   KC_MPLY,     KC_INS,  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, _______, \
+  _______, KC_F9,   KC_F10,  KC_F11,  KC_F12,  KC_F13,      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, _______, \
+  _______, _______, _______, ADJUST,  _______, _______,     _______, _______, ADJUST,  _______, _______, _______  \
 ),
 
-/* Raise
- * ,-----------------------------------------------------------------------------------.
- * | Esc  |      |      |      |      |      |      |NumLck|      |      |      | F13  |
- * |------+------+------+------+------+------+------+------+------+------+------+------|
- * | Tab  |      |      |      |      |      |   *  |   7  |   8  |   9  |  -   | Menu |
- * |------+------+------+------+------+-------------+------+------+------+------+------|
- * | Bksp |      |      |      |      |      |   /  |   4  |   5  |   6  |  +   |Delete|
- * |------+------+------+------+------+------|------+------+------+------+------+------|
- * |Shift |      |      |      |      |      |   0  |   1  |   2  |   3  |Enter |Shift |
- * |------+------+------+------+------+------+------+------+------+------+------+------|
- * | Ctrl | GUI  | LAlt |Adjust|Symbol|Space |Enter |Symbol|Raise | LAlt | GUI  | Ctrl |
- * `-----------------------------------------------------------------------------------'
- */
-[_RAISE] = LAYOUT_preonic_grid( \
-  _______, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, KC_NUM,  XXXXXXX, XXXXXXX, XXXXXXX, KC_F13,  \
-  _______, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, KC_PAST, KC_KP_7, KC_KP_8, KC_KP_9, KC_PMNS, _______, \
-  _______, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, KC_PSLS, KC_KP_4, KC_KP_5, KC_KP_6, KC_PPLS, _______, \
-  _______, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, KC_KP_0, KC_KP_1, KC_KP_2, KC_KP_3, KC_PENT, _______, \
-  _______, _______, _______, ADJUST,  _______, _______, _______, _______, _______, _______, _______, _______  \
-),
-
-/* bwpo raise
- * Completes the Raise layer on the bwpo base layer. The accented letters are on
- * US keys that the grid lacks, where the bwpo(ortho) xkb layout puts them.
+/* bwpo function
+ * Completes the Function layer on the bwpo base layer. The accented letters are
+ * on US keys that the grid lacks, where the bwpo(ortho) xkb layout puts them.
+ * Undo, Cut, Copy and Paste send Ctrl with the keys of z, x, c and v in this
+ * layout, and Redo sends Ctrl and Shift with the key of z.
  * ,-----------------------------------------------------------------------------------.
  * |      |      |      |      |      |      |      |      |      |      |      |      |
  * |------+------+------+------+------+------+------+------+------+------+------+------|
- * |      |      |      |      |      |      |      |      |      |      |      |      |
+ * |      |      |      |      |      |      |      |   Ô  |      |   Ù  |      |      |
  * |------+------+------+------+------+-------------+------+------+------+------+------|
- * |      |   Â  |   Û  |   Î  |   Ê  |   Ô  |      |      |      |      |      |      |
+ * |      |      |      |      |      |      |      |   Ê  |   Î  |   Û  |   Â  |      |
  * |------+------+------+------+------+------|------+------+------+------+------+------|
- * |      |      |      |      |      |   Ù  |      |      |      |      |      |      |
+ * |      |      |      |      |      |      | Redo |Paste | Copy |  Cut | Undo |      |
  * |------+------+------+------+------+------+------+------+------+------+------+------|
  * |      |      |      |      |      |      |      |      |      |      |      |      |
  * `-----------------------------------------------------------------------------------'
  */
-[_BWPO_RAISE] = LAYOUT_preonic_grid( \
-  _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, \
-  _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, \
-  _______, KC_MINS, KC_EQL,  KC_LBRC, KC_RBRC, KC_BSLS, _______, _______, _______, _______, _______, _______, \
-  _______, _______, _______, _______, _______, KC_QUOT, _______, _______, _______, _______, _______, _______, \
-  _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______  \
+[_BWPO_FUNCTION] = LAYOUT_preonic_grid( \
+  _______, _______, _______, _______, _______, _______, _______,          _______,    _______,    _______,    _______,    _______, \
+  _______, _______, _______, _______, _______, _______, _______,          KC_BSLS,    _______,    KC_QUOT,    _______,    _______, \
+  _______, _______, _______, _______, _______, _______, _______,          KC_RBRC,    KC_LBRC,    KC_EQL,     KC_MINS,    _______, \
+  _______, _______, _______, _______, _______, _______, LCTL(LSFT(KC_T)), LCTL(KC_U), LCTL(KC_H), LCTL(KC_C), LCTL(KC_T), _______, \
+  _______, _______, _______, _______, _______, _______, _______,          _______,    _______,    _______,    _______,    _______  \
 ),
 
-/* Adjust (Lower + Raise)
+/* Adjust (Raise twice, then Raise held)
  * ,-----------------------------------------------------------------------------------.
  * |  F1  |  F2  |  F3  |  F4  |  F5  |  F6  |  F7  |  F8  |  F9  |  F10 |  F11 |  F12 |
  * |------+------+------+------+------+------+------+------+------+------+------+------|
@@ -308,8 +287,7 @@ static void play_layer_song(layer_state_t state);
 #endif
 
 layer_state_t layer_state_set_user(layer_state_t state) {
-    state = apply_bwpo_layer(state, _LOWER, _BWPO_LOWER);
-    state = apply_bwpo_layer(state, _RAISE, _BWPO_RAISE);
+    state = apply_bwpo_layer(state, _FUNCTION, _BWPO_FUNCTION);
 #ifdef AUDIO_ENABLE
     play_layer_song(state);
 #endif
@@ -324,16 +302,16 @@ static layer_state_t apply_bwpo_layer(layer_state_t state, uint8_t layer, uint8_
 }
 
 #ifdef AUDIO_ENABLE
-// Plays a short sound when a Lower, Raise, Adjust or symbol layer, or a one-shot
-// modifier, is activated or released
+// Plays a short sound when a NavNum, Function, Adjust or symbol layer, or a
+// one-shot modifier, is activated or released
 
 #    define SYMBOL_LAYERS (LAYER_BIT(_Q_SYMB) | LAYER_BIT(_BFA_SYMB))
-#    define SIGNALED_LAYERS (LAYER_BIT(_LOWER) | LAYER_BIT(_RAISE) | LAYER_BIT(_ADJUST) | SYMBOL_LAYERS)
+#    define SIGNALED_LAYERS (LAYER_BIT(_NAVNUM) | LAYER_BIT(_FUNCTION) | LAYER_BIT(_ADJUST) | SYMBOL_LAYERS)
 
 static float adjust_on_song[][2]        = SONG(S__NOTE(_C6));
-static float raise_on_song[][2]         = SONG(S__NOTE(_G5));
+static float function_on_song[][2]      = SONG(S__NOTE(_G5));
 static float symbols_on_song[][2]       = SONG(S__NOTE(_E5));
-static float lower_on_song[][2]         = SONG(S__NOTE(_C5));
+static float navnum_on_song[][2]        = SONG(S__NOTE(_C5));
 static float layer_off_song[][2]        = SONG(S__NOTE(_C4));
 static float oneshot_mods_on_song[][2]  = SONG(S__NOTE(_A5), S__NOTE(_A5));
 static float oneshot_mods_off_song[][2] = SONG(S__NOTE(_A4));
@@ -344,10 +322,10 @@ static bool layers_turned_off(layer_state_t before, layer_state_t after, layer_s
 static void play_layer_song(layer_state_t state) {
     if (layers_turned_on(layer_state, state, LAYER_BIT(_ADJUST)))
         PLAY_SONG(adjust_on_song);
-    else if (layers_turned_on(layer_state, state, LAYER_BIT(_RAISE)))
-        PLAY_SONG(raise_on_song);
-    else if (layers_turned_on(layer_state, state, LAYER_BIT(_LOWER)))
-        PLAY_SONG(lower_on_song);
+    else if (layers_turned_on(layer_state, state, LAYER_BIT(_FUNCTION)))
+        PLAY_SONG(function_on_song);
+    else if (layers_turned_on(layer_state, state, LAYER_BIT(_NAVNUM)))
+        PLAY_SONG(navnum_on_song);
     else if (layers_turned_on(layer_state, state, SYMBOL_LAYERS))
         PLAY_SONG(symbols_on_song);
     else if (layers_turned_off(layer_state, state, SIGNALED_LAYERS))

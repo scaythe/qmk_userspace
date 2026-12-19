@@ -3,7 +3,7 @@
 A BÉPO-based layout for a 5×12 ortholinear grid, with direct access to the
 digits and to the symbols of the BÉPO digit row on the home row.
 
-`bwpo.kle.json` shows the keys of the BWPO layer and of its Lower and Raise
+`bwpo.kle.json` shows the keys of the BWPO layer and of its NavNum and Function
 layers, with the characters that the `bwpo(ortho)` keyboard layout of the host
 turns them into. To view it, paste its content in the Raw data tab of
 [keyboard-layout-editor](https://www.keyboard-layout-editor.com).
@@ -36,8 +36,8 @@ Each base layer sends the keys for a keyboard layout of the host:
 - Host sends each key as the key at the same position on a QWERTY keyboard, for
   any keyboard layout of the host
 - BWPO is for a host that uses the `bwpo(ortho)` keyboard layout. It sends the
-  keys of Host, and adds keys to Lower and Raise, as the [Layers](#layers)
-  section describes
+  keys of Host, and adds keys to Function, as the [Layers](#layers) section
+  describes
 - BWPO A is for a host that uses a standard AZERTY keyboard layout. It sends the
   keycodes that this keyboard layout turns into bwpo
 - QWERTY sends the keys of a standard QWERTY keyboard, for a host that uses a
@@ -59,24 +59,34 @@ The Compose key sends Menu, which the `bwpo(ortho)` keyboard layout turns into
 Compose. With another keyboard layout, the xkb option `compose:menu` does the
 same.
 
+The Lock and Select All keys send keys of the Consumer page of the USB HID
+standard. The
+[readme of the bwpo userspace](../../../../users/bwpo/readme.md#consumer-keys)
+describes them, and how to bind Lock to locking the session.
+
 ## Layers
 
 - On the QWERTY and BWPO A layers, Symbol keys replace the RAlt keys of the
   thumb row and activate a symbol layer. On the QWERTY layer, this symbol layer
   holds the US keys that the grid lacks. On the BWPO A layer, it holds the AltGr
   characters of bwpo
-- Lower activates the function keys, the navigation keys and Play/Pause. On the
-  BWPO layer, it also activates the editing shortcuts
-- Raise activates the numeric keypad. The numeric keypad gives digits only when
-  Num Lock is on, and the Num Lock key is above 7. On the BWPO layer, Raise also
-  activates the accented letters â, û, î, ê, ô and ù
-- Holding Lower and Raise activates the Adjust layer, which holds the keys for
-  the bootloader, the debug mode, the audio and the layers for the host keyboard
-  layouts
+- Raise activates the NavNum layer, modeled on that of Ergo-L. It holds the
+  navigation and editing keys under the left hand, and a numeric keypad under
+  the right hand. The numeric keypad gives digits only when Num Lock is on
+- Pressing a Raise key while NavNum is active switches to the Function layer,
+  which holds the function keys. On the BWPO layer, Function also holds the
+  accented letters and the editing shortcuts of `bwpo(ortho)`
+- Holding a Raise key while Function is active switches to the Adjust layer,
+  which holds the keys for the bootloader, the debug mode, the audio and the
+  layers for the host keyboard layouts. A tap on that key ends Function
+
+The editing keys of NavNum are keys of the USB HID standard, which do not depend
+on the keyboard layout of the host. The editing shortcuts of the BWPO layer send
+Ctrl with the keys of the `bwpo(ortho)` keyboard layout.
 
 ## One-shot keys
 
-Lower, Raise and the Symbol keys are one-shot layer keys. The
+The Raise and Symbol keys are one-shot layer keys. The
 [readme of the bwpo userspace](../../../../users/bwpo/readme.md#layer-keys)
 describes how they work.
 
@@ -95,6 +105,6 @@ describes. The host must not remap that keycode, as the xkb option
 
 ## Sounds
 
-The keyboard plays a short sound when a Lower, Raise, Adjust or symbol layer, or
-a one-shot modifier, is activated or released. The Audio key of the Adjust layer
-turns the audio on or off.
+The keyboard plays a short sound when a NavNum, Function, Adjust or symbol
+layer, or a one-shot modifier, is activated or released. The Audio key of the
+Adjust layer turns the audio on or off.

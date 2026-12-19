@@ -41,3 +41,22 @@ Tapping both Shift keys turns Caps Lock on, and tapping one of them turns it
 off. When the Shift of the other side is held or pending, or when Caps Lock is
 on, a tap on a one-shot Shift sends Caps Lock instead, and cancels a pending
 Shift. The host reports the state of Caps Lock through the keyboard LEDs.
+
+## Consumer keys
+
+`consumer_keys.c` handles the keys of the keymaps that send a usage of the
+Consumer page of the USB HID standard, for which QMK has no keycode. These
+usages do not depend on the keyboard layout of the host:
+
+- `LOCK_SCREEN` sends AL Terminal Lock/Screensaver, the screen lock key, which
+  Linux names `KEY_SCREENLOCK` and xkb `XF86ScreenSaver`
+- `SELECT_ALL` sends AC Select All. On a Linux host, it selects nothing at the
+  moment
+
+The desktop must bind the screen lock key to locking the session. GNOME reads
+`XF86ScreenSaver` in a shortcut as `XF86Screensaver`, another key, because it
+ignores case in key names. In GNOME, bind the key by its xkb keycode, `0xa0`:
+
+```sh
+gsettings set org.gnome.settings-daemon.plugins.media-keys screensaver "['<Super>l', '0xa0']"
+```
