@@ -61,8 +61,6 @@ same.
   layer, this symbol layer holds the US keys that the grid lacks. On the BWPO C
   layer, the Symbol keys send right Alt instead, which the `bwpo(ortho)`
   keyboard layout uses as AltGr
-- Both Alt keys send left Alt, which stays Alt with a keyboard layout that uses
-  right Alt as AltGr
 - Lower activates the function keys, the navigation keys, the editing shortcuts
   and Play/Pause
 - Raise activates the numeric keypad and the accented letters â, û, î, ê, ô and

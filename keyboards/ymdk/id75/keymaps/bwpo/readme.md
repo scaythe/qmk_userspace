@@ -80,8 +80,6 @@ gsettings set org.gnome.settings-daemon.plugins.media-keys screensaver "['<Super
   layer, this symbol layer holds the US keys that the grid lacks. On the BWPO C
   layer, the Symbol keys send right Alt instead, which the `bwpo(ortho)`
   keyboard layout uses as AltGr
-- Both Alt keys send left Alt, which stays Alt with a keyboard layout that uses
-  right Alt as AltGr
 - Lower activates the function keys, the numeric keypad, the navigation keys,
   the editing shortcuts and the accented letters â, û, î, ê, ô and ù. The
   numeric keypad gives digits only when Num Lock is on, and the Num Lock key is
