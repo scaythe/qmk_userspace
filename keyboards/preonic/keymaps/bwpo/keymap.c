@@ -19,11 +19,11 @@
 // The EEPROM holds the number of the saved base layer, so a change in the order
 // of these layers can change the layer that the keyboard starts on
 enum preonic_layers {
-    _QWERTY,
-    _Q_SYMB,
+    _HOST,
     _BWPO_FOR_AZERTY,
     _BFA_SYMB,
-    _BWPO_FOR_CUSTOM,
+    _QWERTY,
+    _Q_SYMB,
     _LOWER,
     _RAISE,
     _ADJUST,
@@ -38,20 +38,20 @@ enum preonic_layers {
 #define O_RSFT OSM(MOD_RSFT)
 #define O_RALT OSM(MOD_RALT)
 
+#define HOST DF(_HOST)
 #define QWERTY DF(_QWERTY)
 #define BWPO_FA DF(_BWPO_FOR_AZERTY)
-#define BWPO_FC DF(_BWPO_FOR_CUSTOM)
 
+#define SAVE_HO PDF(_HOST)
 #define SAVE_QW PDF(_QWERTY)
 #define SAVE_FA PDF(_BWPO_FOR_AZERTY)
-#define SAVE_FC PDF(_BWPO_FOR_CUSTOM)
 
 // clang-format off
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
-/* qwerty
+/* host
  * ,-----------------------------------------------------------------------------------.
- * |  Esc |   1  |   2  |   3  |   4  |   5  |   6  |   7  |   8  |   9  |   0  |  `   |
+ * | Esc  |   1  |   2  |   3  |   4  |   5  |   6  |   7  |   8  |   9  |   0  | F13  |
  * |------+------+------+------+------+------+------+------+------+------+------+------|
  * | Tab  |   Q  |   W  |   E  |   R  |   T  |   Y  |   U  |   I  |   O  |   P  | Menu |
  * |------+------+------+------+------+-------------+------+------+------+------+------|
@@ -59,36 +59,15 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * |------+------+------+------+------+------|------+------+------+------+------+------|
  * |Shift |   Z  |   X  |   C  |   V  |   B  |   N  |   M  |   ,  |   .  |   /  |Shift |
  * |------+------+------+------+------+------+------+------+------+------+------+------|
- * | Ctrl | GUI  | LAlt |Lower |Symbol|Space |Enter |Symbol|Raise | LAlt | GUI  | Ctrl |
+ * | Ctrl | GUI  | LAlt |Lower | RAlt |Space |Enter | RAlt |Raise | LAlt | GUI  | Ctrl |
  * `-----------------------------------------------------------------------------------'
  */
-[_QWERTY] = LAYOUT_preonic_grid( \
-  KC_ESC,  KC_1,    KC_2,    KC_3,  KC_4,         KC_5,   KC_6,   KC_7,         KC_8,    KC_9,    KC_0,    KC_GRV,  \
-  KC_TAB,  KC_Q,    KC_W,    KC_E,  KC_R,         KC_T,   KC_Y,   KC_U,         KC_I,    KC_O,    KC_P,    KC_APP,  \
-  KC_BSPC, KC_A,    KC_S,    KC_D,  KC_F,         KC_G,   KC_H,   KC_J,         KC_K,    KC_L,    KC_SCLN, KC_DEL,  \
-  O_LSFT,  KC_Z,    KC_X,    KC_C,  KC_V,         KC_B,   KC_N,   KC_M,         KC_COMM, KC_DOT,  KC_SLSH, O_RSFT,  \
-  KC_LCTL, KC_LGUI, KC_LALT, LOWER, OSL(_Q_SYMB), KC_SPC, KC_ENT, OSL(_Q_SYMB), RAISE,   KC_LALT, KC_RGUI, KC_RCTL  \
-),
-
-/* qwerty symbols
- * ,-----------------------------------------------------------------------------------.
- * |      |      |      |      |      |      |      |      |      |      |      |      |
- * |------+------+------+------+------+------+------+------+------+------+------+------|
- * |      |      |      |      |      |      |      |   -  |   =  |   '  | nu\  |      |
- * |------+------+------+------+------+-------------+------+------+------+------+------|
- * |      |      |      |      |      |      |      |   [  |   ]  |   \  | nu#  |      |
- * |------+------+------+------+------+------|------+------+------+------+------+------|
- * |      |      |      |      |      |      |      |      |      |      |      |      |
- * |------+------+------+------+------+------+------+------+------+------+------+------|
- * |      |      |      |      |      |      |      |      |      |      |      |      |
- * `-----------------------------------------------------------------------------------'
- */
-[_Q_SYMB] = LAYOUT_preonic_grid( \
-  _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, \
-  _______, _______, _______, _______, _______, _______, _______, KC_MINS, KC_EQL,  KC_QUOT, KC_NUBS, _______, \
-  _______, _______, _______, _______, _______, _______, _______, KC_LBRC, KC_RBRC, KC_BSLS, KC_NUHS, _______, \
-  _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, \
-  _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______  \
+[_HOST] = LAYOUT_preonic_grid( \
+  KC_ESC,  KC_1,    KC_2,    KC_3,  KC_4,   KC_5,   KC_6,   KC_7,   KC_8,    KC_9,    KC_0,    KC_F13,  \
+  KC_TAB,  KC_Q,    KC_W,    KC_E,  KC_R,   KC_T,   KC_Y,   KC_U,   KC_I,    KC_O,    KC_P,    KC_APP,  \
+  KC_BSPC, KC_A,    KC_S,    KC_D,  KC_F,   KC_G,   KC_H,   KC_J,   KC_K,    KC_L,    KC_SCLN, KC_DEL,  \
+  O_LSFT,  KC_Z,    KC_X,    KC_C,  KC_V,   KC_B,   KC_N,   KC_M,   KC_COMM, KC_DOT,  KC_SLSH, O_RSFT,  \
+  KC_LCTL, KC_LGUI, KC_LALT, LOWER, O_RALT, KC_SPC, KC_ENT, O_RALT, RAISE,   KC_LALT, KC_RGUI, KC_RCTL  \
 ),
 
 /* bwpo for azerty
@@ -105,7 +84,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * `-----------------------------------------------------------------------------------'
  */
 [_BWPO_FOR_AZERTY] = LAYOUT_preonic_grid( \
-  _______, S(KC_1), S(KC_2), S(KC_3), S(KC_4),        S(KC_5), S(KC_6), S(KC_7),        S(KC_8), S(KC_9), S(KC_0), KC_F13,  \
+  _______, S(KC_1), S(KC_2), S(KC_3), S(KC_4),        S(KC_5), S(KC_6), S(KC_7),        S(KC_8), S(KC_9), S(KC_0), _______, \
   _______, KC_B,    KC_Z,    KC_P,    KC_O,           KC_W,    KC_SCLN, KC_V,           KC_D,    KC_L,    KC_J,    _______, \
   _______, KC_Q,    KC_U,    KC_I,    KC_E,           KC_M,    KC_C,    KC_T,           KC_S,    KC_R,    KC_N,    _______, \
   _______, KC_3,    KC_Y,    KC_X,    S(KC_COMM),     KC_K,    KC_4,    KC_A,           KC_G,    KC_H,    KC_F,    _______, \
@@ -133,9 +112,9 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   _______, _______,    _______,    _______,      _______,    KC_8,          _______,    _______,   _______,    _______,    _______, _______  \
 ),
 
-/* bwpo for custom
+/* qwerty
  * ,-----------------------------------------------------------------------------------.
- * | Esc  |   1  |   2  |   3  |   4  |   5  |   6  |   7  |   8  |   9  |   0  | F13  |
+ * |  Esc |   1  |   2  |   3  |   4  |   5  |   6  |   7  |   8  |   9  |   0  |  `   |
  * |------+------+------+------+------+------+------+------+------+------+------+------|
  * | Tab  |   Q  |   W  |   E  |   R  |   T  |   Y  |   U  |   I  |   O  |   P  | Menu |
  * |------+------+------+------+------+-------------+------+------+------+------+------|
@@ -143,15 +122,36 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * |------+------+------+------+------+------|------+------+------+------+------+------|
  * |Shift |   Z  |   X  |   C  |   V  |   B  |   N  |   M  |   ,  |   .  |   /  |Shift |
  * |------+------+------+------+------+------+------+------+------+------+------+------|
- * | Ctrl | GUI  | LAlt |Lower |AltGr |Space |Enter |AltGr |Raise | LAlt | GUI  | Ctrl |
+ * | Ctrl | GUI  | LAlt |Lower |Symbol|Space |Enter |Symbol|Raise | LAlt | GUI  | Ctrl |
  * `-----------------------------------------------------------------------------------'
  */
-[_BWPO_FOR_CUSTOM] = LAYOUT_preonic_grid( \
-  _______, _______, _______, _______, _______,        _______, _______, _______,        _______, _______, _______, KC_F13,  \
-  _______, _______, _______, _______, _______,        _______, _______, _______,        _______, _______, _______, _______, \
-  _______, _______, _______, _______, _______,        _______, _______, _______,        _______, _______, _______, _______, \
-  _______, _______, _______, _______, _______,        _______, _______, _______,        _______, _______, _______, _______, \
-  _______, _______, _______, _______, O_RALT,         _______, _______, O_RALT,         _______, _______, _______, _______  \
+[_QWERTY] = LAYOUT_preonic_grid( \
+  _______, _______, _______, _______, _______,      _______, _______, _______,      _______, _______, _______, KC_GRV,  \
+  _______, _______, _______, _______, _______,      _______, _______, _______,      _______, _______, _______, _______, \
+  _______, _______, _______, _______, _______,      _______, _______, _______,      _______, _______, _______, _______, \
+  _______, _______, _______, _______, _______,      _______, _______, _______,      _______, _______, _______, _______, \
+  _______, _______, _______, _______, OSL(_Q_SYMB), _______, _______, OSL(_Q_SYMB), _______, _______, _______, _______  \
+),
+
+/* qwerty symbols
+ * ,-----------------------------------------------------------------------------------.
+ * |      |      |      |      |      |      |      |      |      |      |      |      |
+ * |------+------+------+------+------+------+------+------+------+------+------+------|
+ * |      |      |      |      |      |      |      |   -  |   =  |   '  | nu\  |      |
+ * |------+------+------+------+------+-------------+------+------+------+------+------|
+ * |      |      |      |      |      |      |      |   [  |   ]  |   \  | nu#  |      |
+ * |------+------+------+------+------+------|------+------+------+------+------+------|
+ * |      |      |      |      |      |      |      |      |      |      |      |      |
+ * |------+------+------+------+------+------+------+------+------+------+------+------|
+ * |      |      |      |      |      |      |      |      |      |      |      |      |
+ * `-----------------------------------------------------------------------------------'
+ */
+[_Q_SYMB] = LAYOUT_preonic_grid( \
+  _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, \
+  _______, _______, _______, _______, _______, _______, _______, KC_MINS, KC_EQL,  KC_QUOT, KC_NUBS, _______, \
+  _______, _______, _______, _______, _______, _______, _______, KC_LBRC, KC_RBRC, KC_BSLS, KC_NUHS, _______, \
+  _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, \
+  _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______  \
 ),
 
 /* Lower
@@ -204,9 +204,9 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * |------+------+------+------+------+------+------+------+------+------+------+------|
  * |      | Boot | Debug| Audio|      |      |      |      |      |      |      |  Del |
  * |------+------+------+------+------+-------------+------+------+------+------+------|
- * |      |      |      |      |      |      |      |QWERTY|BWPO A|BWPO C|      |      |
+ * |      |      |      |      |      |      |      | Host |BWPO A|QWERTY|      |      |
  * |------+------+------+------+------+------|------+------+------+------+------+------|
- * |      |      |      |      |      |      |      |Save Q|Save A|Save C|      |      |
+ * |      |      |      |      |      |      |      |Save H|Save A|Save Q|      |      |
  * |------+------+------+------+------+------+------+------+------+------+------+------|
  * |      |      |      |      |      |             |      |      |      |      |      |
  * `-----------------------------------------------------------------------------------'
@@ -214,8 +214,8 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 [_ADJUST] = LAYOUT_preonic_grid( \
   KC_F1,   KC_F2,   KC_F3,   KC_F4,   KC_F5,   KC_F6,   KC_F7,   KC_F8,   KC_F9,   KC_F10,  KC_F11,  KC_F12,  \
   XXXXXXX, QK_BOOT, DB_TOGG, AU_TOGG, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, KC_DEL,  \
-  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, QWERTY,  BWPO_FA, BWPO_FC, XXXXXXX, XXXXXXX, \
-  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, SAVE_QW, SAVE_FA, SAVE_FC, XXXXXXX, XXXXXXX, \
+  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, HOST,    BWPO_FA, QWERTY,  XXXXXXX, XXXXXXX, \
+  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, SAVE_HO, SAVE_FA, SAVE_QW, XXXXXXX, XXXXXXX, \
   XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX  \
 )
 };
