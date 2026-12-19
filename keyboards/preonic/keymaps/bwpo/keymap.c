@@ -20,12 +20,15 @@
 // of these layers can change the layer that the keyboard starts on
 enum preonic_layers {
     _HOST,
+    _BWPO,
     _BWPO_FOR_AZERTY,
     _BFA_SYMB,
     _QWERTY,
     _Q_SYMB,
     _LOWER,
+    _BWPO_LOWER,
     _RAISE,
+    _BWPO_RAISE,
     _ADJUST,
 };
 
@@ -41,10 +44,12 @@ enum preonic_layers {
 #define HOST DF(_HOST)
 #define QWERTY DF(_QWERTY)
 #define BWPO_FA DF(_BWPO_FOR_AZERTY)
+#define BWPO DF(_BWPO)
 
 #define SAVE_HO PDF(_HOST)
 #define SAVE_QW PDF(_QWERTY)
 #define SAVE_FA PDF(_BWPO_FOR_AZERTY)
+#define SAVE_BW PDF(_BWPO)
 
 // clang-format off
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
@@ -68,6 +73,19 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   KC_BSPC, KC_A,    KC_S,    KC_D,  KC_F,   KC_G,   KC_H,   KC_J,   KC_K,    KC_L,    KC_SCLN, KC_DEL,  \
   O_LSFT,  KC_Z,    KC_X,    KC_C,  KC_V,   KC_B,   KC_N,   KC_M,   KC_COMM, KC_DOT,  KC_SLSH, O_RSFT,  \
   KC_LCTL, KC_LGUI, KC_LALT, LOWER, O_RALT, KC_SPC, KC_ENT, O_RALT, RAISE,   KC_LALT, KC_RGUI, KC_RCTL  \
+),
+
+/* bwpo
+ * The keys of the host layer, for a host that uses the bwpo(ortho) xkb layout.
+ * With this base layer, the bwpo lower and bwpo raise layers complete the Lower
+ * and Raise layers.
+ */
+[_BWPO] = LAYOUT_preonic_grid( \
+  _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, \
+  _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, \
+  _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, \
+  _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, \
+  _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______  \
 ),
 
 /* bwpo for azerty
@@ -162,7 +180,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * |------+------+------+------+------+-------------+------+------+------+------+------|
  * |      | XXXX | XXXX | XXXX | Play | Esc  | PgUp | Home |  Up  |  End |Insert|      |
  * |------+------+------+------+------+------|------+------+------+------+------+------|
- * |      | Undo |  Cut | Copy |Paste |  F13 | PgDn | Left | Down |Right |PrtScr|      |
+ * |      | XXXX | XXXX | XXXX | XXXX |  F13 | PgDn | Left | Down |Right |PrtScr|      |
  * |------+------+------+------+------+------+------+------+------+------+------+------|
  * |      |      |      |      |      |      |      |      |Adjust|      |      |      |
  * `-----------------------------------------------------------------------------------'
@@ -171,21 +189,42 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   KC_F13,  KC_F14,     KC_F15,     KC_F16,     KC_F17,     KC_F18,  KC_F19,  KC_F20,  KC_F21,  KC_F22,  KC_F23,  KC_F24,  \
   KC_F1,   KC_F2,      KC_F3,      KC_F4,      KC_F5,      KC_F6,   KC_F7,   KC_F8,   KC_F9,   KC_F10,  KC_F11,  KC_F12,  \
   _______, XXXXXXX,    XXXXXXX,    XXXXXXX,    KC_MPLY,    KC_ESC,  KC_PGUP, KC_HOME, KC_UP,   KC_END,  KC_INS,  _______, \
-  _______, LCTL(KC_T), LCTL(KC_C), LCTL(KC_H), LCTL(KC_U), KC_F13,  KC_PGDN, KC_LEFT, KC_DOWN, KC_RGHT, KC_PSCR, _______, \
+  _______, XXXXXXX,    XXXXXXX,    XXXXXXX,    XXXXXXX,    KC_F13,  KC_PGDN, KC_LEFT, KC_DOWN, KC_RGHT, KC_PSCR, _______, \
   _______, _______,    _______,    _______,    _______,    _______, _______, _______, ADJUST,  _______, _______, _______  \
 ),
 
+/* bwpo lower
+ * Completes the Lower layer on the bwpo base layer. Undo, Cut, Copy and Paste
+ * send Ctrl with the keys of z, x, c and v in the bwpo(ortho) xkb layout.
+ * ,-----------------------------------------------------------------------------------.
+ * |      |      |      |      |      |      |      |      |      |      |      |      |
+ * |------+------+------+------+------+------+------+------+------+------+------+------|
+ * |      |      |      |      |      |      |      |      |      |      |      |      |
+ * |------+------+------+------+------+-------------+------+------+------+------+------|
+ * |      |      |      |      |      |      |      |      |      |      |      |      |
+ * |------+------+------+------+------+------|------+------+------+------+------+------|
+ * |      | Undo |  Cut | Copy |Paste |      |      |      |      |      |      |      |
+ * |------+------+------+------+------+------+------+------+------+------+------+------|
+ * |      |      |      |      |      |      |      |      |      |      |      |      |
+ * `-----------------------------------------------------------------------------------'
+ */
+[_BWPO_LOWER] = LAYOUT_preonic_grid( \
+  _______, _______,    _______,    _______,    _______,    _______, _______, _______, _______, _______, _______, _______, \
+  _______, _______,    _______,    _______,    _______,    _______, _______, _______, _______, _______, _______, _______, \
+  _______, _______,    _______,    _______,    _______,    _______, _______, _______, _______, _______, _______, _______, \
+  _______, LCTL(KC_T), LCTL(KC_C), LCTL(KC_H), LCTL(KC_U), _______, _______, _______, _______, _______, _______, _______, \
+  _______, _______,    _______,    _______,    _______,    _______, _______, _______, _______, _______, _______, _______  \
+),
+
 /* Raise
- * The accented letters need the bwpo(ortho) xkb layout, which puts them on
- * US keys that the grid lacks. The ù key also gives ù with an AZERTY layout.
  * ,-----------------------------------------------------------------------------------.
  * | Esc  |      |      |      |      |      |      |NumLck|      |      |      | F13  |
  * |------+------+------+------+------+------+------+------+------+------+------+------|
  * | Tab  |      |      |      |      |      |   *  |   7  |   8  |   9  |  -   | Menu |
  * |------+------+------+------+------+-------------+------+------+------+------+------|
- * | Bksp |   Â  |   Û  |   Î  |   Ê  |   Ô  |   /  |   4  |   5  |   6  |  +   |Delete|
+ * | Bksp |      |      |      |      |      |   /  |   4  |   5  |   6  |  +   |Delete|
  * |------+------+------+------+------+------|------+------+------+------+------+------|
- * |Shift |      |      |      |      |   Ù  |   0  |   1  |   2  |   3  |Enter |Shift |
+ * |Shift |      |      |      |      |      |   0  |   1  |   2  |   3  |Enter |Shift |
  * |------+------+------+------+------+------+------+------+------+------+------+------|
  * | Ctrl | GUI  | LAlt |Adjust|Symbol|Space |Enter |Symbol|Raise | LAlt | GUI  | Ctrl |
  * `-----------------------------------------------------------------------------------'
@@ -193,9 +232,32 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 [_RAISE] = LAYOUT_preonic_grid( \
   _______, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, KC_NUM,  XXXXXXX, XXXXXXX, XXXXXXX, KC_F13,  \
   _______, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, KC_PAST, KC_KP_7, KC_KP_8, KC_KP_9, KC_PMNS, _______, \
-  _______, KC_MINS, KC_EQL,  KC_LBRC, KC_RBRC, KC_BSLS, KC_PSLS, KC_KP_4, KC_KP_5, KC_KP_6, KC_PPLS, _______, \
-  _______, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, KC_QUOT, KC_KP_0, KC_KP_1, KC_KP_2, KC_KP_3, KC_PENT, _______, \
+  _______, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, KC_PSLS, KC_KP_4, KC_KP_5, KC_KP_6, KC_PPLS, _______, \
+  _______, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, KC_KP_0, KC_KP_1, KC_KP_2, KC_KP_3, KC_PENT, _______, \
   _______, _______, _______, ADJUST,  _______, _______, _______, _______, _______, _______, _______, _______  \
+),
+
+/* bwpo raise
+ * Completes the Raise layer on the bwpo base layer. The accented letters are on
+ * US keys that the grid lacks, where the bwpo(ortho) xkb layout puts them.
+ * ,-----------------------------------------------------------------------------------.
+ * |      |      |      |      |      |      |      |      |      |      |      |      |
+ * |------+------+------+------+------+------+------+------+------+------+------+------|
+ * |      |      |      |      |      |      |      |      |      |      |      |      |
+ * |------+------+------+------+------+-------------+------+------+------+------+------|
+ * |      |   Â  |   Û  |   Î  |   Ê  |   Ô  |      |      |      |      |      |      |
+ * |------+------+------+------+------+------|------+------+------+------+------+------|
+ * |      |      |      |      |      |   Ù  |      |      |      |      |      |      |
+ * |------+------+------+------+------+------+------+------+------+------+------+------|
+ * |      |      |      |      |      |      |      |      |      |      |      |      |
+ * `-----------------------------------------------------------------------------------'
+ */
+[_BWPO_RAISE] = LAYOUT_preonic_grid( \
+  _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, \
+  _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, \
+  _______, KC_MINS, KC_EQL,  KC_LBRC, KC_RBRC, KC_BSLS, _______, _______, _______, _______, _______, _______, \
+  _______, _______, _______, _______, _______, KC_QUOT, _______, _______, _______, _______, _______, _______, \
+  _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______  \
 ),
 
 /* Adjust (Lower + Raise)
@@ -204,9 +266,9 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * |------+------+------+------+------+------+------+------+------+------+------+------|
  * |      | Boot | Debug| Audio|      |      |      |      |      |      |      |  Del |
  * |------+------+------+------+------+-------------+------+------+------+------+------|
- * |      |      |      |      |      |      |      | Host |BWPO A|QWERTY|      |      |
+ * |      |      |      |      |      |      |      | Host | BWPO |BWPO A|QWERTY|      |
  * |------+------+------+------+------+------|------+------+------+------+------+------|
- * |      |      |      |      |      |      |      |Save H|Save A|Save Q|      |      |
+ * |      |      |      |      |      |      |      |Save H|Save B|Save A|Save Q|      |
  * |------+------+------+------+------+------+------+------+------+------+------+------|
  * |      |      |      |      |      |             |      |      |      |      |      |
  * `-----------------------------------------------------------------------------------'
@@ -214,8 +276,8 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 [_ADJUST] = LAYOUT_preonic_grid( \
   KC_F1,   KC_F2,   KC_F3,   KC_F4,   KC_F5,   KC_F6,   KC_F7,   KC_F8,   KC_F9,   KC_F10,  KC_F11,  KC_F12,  \
   XXXXXXX, QK_BOOT, DB_TOGG, AU_TOGG, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, KC_DEL,  \
-  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, HOST,    BWPO_FA, QWERTY,  XXXXXXX, XXXXXXX, \
-  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, SAVE_HO, SAVE_FA, SAVE_QW, XXXXXXX, XXXXXXX, \
+  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, HOST,    BWPO,    BWPO_FA, QWERTY,  XXXXXXX, \
+  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, SAVE_HO, SAVE_BW, SAVE_FA, SAVE_QW, XXXXXXX, \
   XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX  \
 )
 };
@@ -238,11 +300,33 @@ const key_override_t *key_overrides[] = {
     &bfa_question_override,
 };
 
+#define LAYER_BIT(layer) ((layer_state_t)1 << (layer))
+
+static layer_state_t apply_bwpo_layer(layer_state_t state, uint8_t layer, uint8_t bwpo_layer);
+#ifdef AUDIO_ENABLE
+static void play_layer_song(layer_state_t state);
+#endif
+
+layer_state_t layer_state_set_user(layer_state_t state) {
+    state = apply_bwpo_layer(state, _LOWER, _BWPO_LOWER);
+    state = apply_bwpo_layer(state, _RAISE, _BWPO_RAISE);
+#ifdef AUDIO_ENABLE
+    play_layer_song(state);
+#endif
+    return state;
+}
+
+// On the bwpo base layer, a bwpo layer applies together with the layer that it
+// completes
+static layer_state_t apply_bwpo_layer(layer_state_t state, uint8_t layer, uint8_t bwpo_layer) {
+    if (get_highest_layer(default_layer_state) == _BWPO && layer_state_cmp(state, layer)) return state | LAYER_BIT(bwpo_layer);
+    return state & ~LAYER_BIT(bwpo_layer);
+}
+
 #ifdef AUDIO_ENABLE
 // Plays a short sound when a Lower, Raise, Adjust or symbol layer, or a one-shot
 // modifier, is activated or released
 
-#    define LAYER_BIT(layer) ((layer_state_t)1 << (layer))
 #    define SYMBOL_LAYERS (LAYER_BIT(_Q_SYMB) | LAYER_BIT(_BFA_SYMB))
 #    define SIGNALED_LAYERS (LAYER_BIT(_LOWER) | LAYER_BIT(_RAISE) | LAYER_BIT(_ADJUST) | SYMBOL_LAYERS)
 
@@ -257,7 +341,7 @@ static float oneshot_mods_off_song[][2] = SONG(S__NOTE(_A4));
 static bool layers_turned_on(layer_state_t before, layer_state_t after, layer_state_t layers);
 static bool layers_turned_off(layer_state_t before, layer_state_t after, layer_state_t layers);
 
-layer_state_t layer_state_set_user(layer_state_t state) {
+static void play_layer_song(layer_state_t state) {
     if (layers_turned_on(layer_state, state, LAYER_BIT(_ADJUST)))
         PLAY_SONG(adjust_on_song);
     else if (layers_turned_on(layer_state, state, LAYER_BIT(_RAISE)))
@@ -268,7 +352,6 @@ layer_state_t layer_state_set_user(layer_state_t state) {
         PLAY_SONG(symbols_on_song);
     else if (layers_turned_off(layer_state, state, SIGNALED_LAYERS))
         PLAY_SONG(layer_off_song);
-    return state;
 }
 
 void oneshot_mods_changed_user(uint8_t mods) {

@@ -7,8 +7,9 @@ middle columns hold the navigation keys.
 The keymap is for the Idobao x YMDK ID75 with an RP2040, the `ymdk/id75/rp2040`
 keyboard in QMK. The firmware leaves the underglow LEDs off.
 
-`layout.kle.json` holds the diagram of the layers. To view it, paste its content
-in the Raw data tab of
+`bwpo.kle.json` shows the keys of the BWPO layer and of its Lower layer, with
+the characters that the `bwpo(ortho)` keyboard layout of the host turns them
+into. To view it, paste its content in the Raw data tab of
 [keyboard-layout-editor](https://www.keyboard-layout-editor.com).
 
 ## Flashing
@@ -43,17 +44,20 @@ Each base layer sends the keys for a keyboard layout of the host:
 
 - Host sends each key as the key at the same position on a QWERTY keyboard, for
   any keyboard layout of the host
+- BWPO is for a host that uses the `bwpo(ortho)` keyboard layout. It sends the
+  keys of Host, and adds keys to Lower, as the [Layers](#layers) section
+  describes
 - BWPO A is for a host that uses a standard AZERTY keyboard layout. It sends the
   keycodes that this keyboard layout turns into bwpo
 - QWERTY sends the keys of a standard QWERTY keyboard, for a host that uses a
   QWERTY keyboard layout
 
-The Host, BWPO A and QWERTY keys of the Adjust layer switch to their base layer
-until the ID75 restarts. The Save H, Save A and Save Q keys below them also save
-their base layer in the EEPROM, and the ID75 starts on the saved base layer.
-With an EEPROM that holds no saved base layer, it starts on Host. A flash keeps
-the saved base layer. The EEPROM holds the number of this layer, so after a
-change in the order of the layers, press a Save key again.
+The Host, BWPO, BWPO A and QWERTY keys of the Adjust layer switch to their base
+layer until the ID75 restarts. The Save H, Save B, Save A and Save Q keys below
+them also save their base layer in the EEPROM, and the ID75 starts on the saved
+base layer. With an EEPROM that holds no saved base layer, it starts on Host. A
+flash keeps the saved base layer. The EEPROM holds the number of this layer, so
+after a change in the order of the layers, press a Save key again.
 
 The `xkb` folder at the root of this repository contains the `bwpo(ortho)`
 keyboard layout. On Linux with Wayland, install the content of that folder in
@@ -80,11 +84,10 @@ gsettings set org.gnome.settings-daemon.plugins.media-keys screensaver "['<Super
   thumb row and activate a symbol layer. On the QWERTY layer, this symbol layer
   holds the US keys that the grid lacks. On the BWPO A layer, it holds the AltGr
   characters of bwpo
-- Lower activates the function keys, the numeric keypad, the navigation keys,
-  the editing shortcuts and the accented letters â, û, î, ê, ô and ù. The
-  numeric keypad gives digits only when Num Lock is on, and the Num Lock key is
-  above 7. The accented letters need the `bwpo(ortho)` keyboard layout, except
-  ù, which also works with a standard AZERTY keyboard layout
+- Lower activates the function keys, the numeric keypad and the navigation keys.
+  The numeric keypad gives digits only when Num Lock is on, and the Num Lock key
+  is above 7. On the BWPO layer, Lower also activates the editing shortcuts and
+  the accented letters â, û, î, ê, ô and ù
 - Holding the Adjust key of the Lower layer activates the Adjust layer, which
   holds the keys for the bootloader and the layers for the host keyboard layouts
 

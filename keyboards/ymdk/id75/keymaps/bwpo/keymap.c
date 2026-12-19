@@ -19,11 +19,13 @@
 // of these layers can change the layer that the keyboard starts on
 enum id75_layers {
     _HOST,
+    _BWPO,
     _BWPO_FOR_AZERTY,
     _BFA_SYMB,
     _QWERTY,
     _Q_SYMB,
     _LOWER,
+    _BWPO_LOWER,
     _ADJUST,
 };
 
@@ -37,10 +39,12 @@ enum id75_layers {
 #define HOST DF(_HOST)
 #define QWERTY DF(_QWERTY)
 #define BWPO_FA DF(_BWPO_FOR_AZERTY)
+#define BWPO DF(_BWPO)
 
 #define SAVE_HO PDF(_HOST)
 #define SAVE_QW PDF(_QWERTY)
 #define SAVE_FA PDF(_BWPO_FOR_AZERTY)
+#define SAVE_BW PDF(_BWPO)
 
 enum id75_keycodes {
     LOCK_SCREEN = SAFE_RANGE,
@@ -71,6 +75,18 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   KC_BSPC, KC_A,    KC_S,    KC_D,  KC_F,   KC_G,   KC_PGDN, KC_UP,       KC_END,  KC_H,   KC_J,   KC_K,    KC_L,    KC_SCLN, KC_DEL,
   O_LSFT,  KC_Z,    KC_X,    KC_C,  KC_V,   KC_B,   KC_LEFT, KC_DOWN,     KC_RGHT, KC_N,   KC_M,   KC_COMM, KC_DOT,  KC_SLSH, O_RSFT,
   KC_LCTL, KC_LGUI, KC_LALT, LOWER, O_RALT, KC_SPC, KC_ENT,  KC_CAPS,     KC_SPC,  KC_ENT, O_RALT, LOWER,   KC_LALT, KC_RGUI, KC_RCTL
+),
+
+/* bwpo
+ * The keys of the host layer, for a host that uses the bwpo(ortho) xkb layout.
+ * With this base layer, the bwpo lower layer completes the Lower layer.
+ */
+[_BWPO] = LAYOUT_ortho_5x15(
+  _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______,
+  _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______,
+  _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______,
+  _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______,
+  _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______
 ),
 
 /* bwpo for azerty
@@ -158,26 +174,49 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 ),
 
 /* Lower
- * The accented letters need the bwpo(ortho) xkb layout, which puts them on
- * US keys that the grid lacks. The ù key also gives ù with an AZERTY layout.
  * ,--------------------------------------------------------------------------------------------------------.
  * | F13  | F14  | F15  | F16  | F17  | F18  |NumLck|Adjust| XXXX | F19  | F20  | F21  | F22  | F23  | F24  |
  * |------+------+------+------+------+------+------+------+------+------+------+------+------+------+------|
  * |  F1  |  F2  |  F3  |  F4  |  F5  |  F6  |  7   |  8   |  9   |  F7  |  F8  |  F9  | F10  | F11  | F12  |
  * |------+------+------+------+------+------+------+------+------+------+------+------+------+------+------|
- * |      |  Â   |  Û   |  Î   |  Ê   |  Ô   |  4   |  5   |  6   | PgUp | Home |  Up  | End  | F13  |      |
+ * |      | XXXX | XXXX | XXXX | XXXX | XXXX |  4   |  5   |  6   | PgUp | Home |  Up  | End  | F13  |      |
  * |------+------+------+------+------+------+------+------+------+------+------+------+------+------+------|
- * |      | Undo | Cut  | Copy |Paste |  Ù   |  1   |  2   |  3   | PgDn | Left | Down |Right | XXXX |      |
+ * |      | XXXX | XXXX | XXXX | XXXX | XXXX |  1   |  2   |  3   | PgDn | Left | Down |Right | XXXX |      |
  * |------+------+------+------+------+------+------+------+------+------+------+------+------+------+------|
  * |      |      |      |      |      |      |      |  0   |      |      |      |      |      |      |      |
  * `--------------------------------------------------------------------------------------------------------'
  */
 [_LOWER] = LAYOUT_ortho_5x15(
-  KC_F13,  KC_F14,     KC_F15,     KC_F16,     KC_F17,     KC_F18,  KC_NUM,  ADJUST,  XXXXXXX, KC_F19,  KC_F20,  KC_F21,  KC_F22,  KC_F23,  KC_F24,
-  KC_F1,   KC_F2,      KC_F3,      KC_F4,      KC_F5,      KC_F6,   KC_KP_7, KC_KP_8, KC_KP_9, KC_F7,   KC_F8,   KC_F9,   KC_F10,  KC_F11,  KC_F12,
-  _______, KC_MINS,    KC_EQL,     KC_LBRC,    KC_RBRC,    KC_BSLS, KC_KP_4, KC_KP_5, KC_KP_6, KC_PGUP, KC_HOME, KC_UP,   KC_END,  KC_F13,  _______,
-  _______, LCTL(KC_T), LCTL(KC_C), LCTL(KC_H), LCTL(KC_U), KC_QUOT, KC_KP_1, KC_KP_2, KC_KP_3, KC_PGDN, KC_LEFT, KC_DOWN, KC_RGHT, XXXXXXX, _______,
-  _______, _______,    _______,    _______,    _______,    _______, _______, KC_KP_0, _______, _______, _______, _______, _______, _______, _______
+  KC_F13,  KC_F14,  KC_F15,  KC_F16,  KC_F17,  KC_F18,  KC_NUM,  ADJUST,  XXXXXXX, KC_F19,  KC_F20,  KC_F21,  KC_F22,  KC_F23,  KC_F24,
+  KC_F1,   KC_F2,   KC_F3,   KC_F4,   KC_F5,   KC_F6,   KC_KP_7, KC_KP_8, KC_KP_9, KC_F7,   KC_F8,   KC_F9,   KC_F10,  KC_F11,  KC_F12,
+  _______, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, KC_KP_4, KC_KP_5, KC_KP_6, KC_PGUP, KC_HOME, KC_UP,   KC_END,  KC_F13,  _______,
+  _______, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, KC_KP_1, KC_KP_2, KC_KP_3, KC_PGDN, KC_LEFT, KC_DOWN, KC_RGHT, XXXXXXX, _______,
+  _______, _______, _______, _______, _______, _______, _______, KC_KP_0, _______, _______, _______, _______, _______, _______, _______
+),
+
+/* bwpo lower
+ * Completes the Lower layer on the bwpo base layer. The accented letters are on
+ * US keys that the grid lacks, where the bwpo(ortho) xkb layout puts them.
+ * Undo, Cut, Copy and Paste send Ctrl with the keys of z, x, c and v in this
+ * layout.
+ * ,--------------------------------------------------------------------------------------------------------.
+ * |      |      |      |      |      |      |      |      |      |      |      |      |      |      |      |
+ * |------+------+------+------+------+------+------+------+------+------+------+------+------+------+------|
+ * |      |      |      |      |      |      |      |      |      |      |      |      |      |      |      |
+ * |------+------+------+------+------+------+------+------+------+------+------+------+------+------+------|
+ * |      |  Â   |  Û   |  Î   |  Ê   |  Ô   |      |      |      |      |      |      |      |      |      |
+ * |------+------+------+------+------+------+------+------+------+------+------+------+------+------+------|
+ * |      | Undo | Cut  | Copy |Paste |  Ù   |      |      |      |      |      |      |      |      |      |
+ * |------+------+------+------+------+------+------+------+------+------+------+------+------+------+------|
+ * |      |      |      |      |      |      |      |      |      |      |      |      |      |      |      |
+ * `--------------------------------------------------------------------------------------------------------'
+ */
+[_BWPO_LOWER] = LAYOUT_ortho_5x15(
+  _______, _______,    _______,    _______,    _______,    _______, _______, _______, _______, _______, _______, _______, _______, _______, _______,
+  _______, _______,    _______,    _______,    _______,    _______, _______, _______, _______, _______, _______, _______, _______, _______, _______,
+  _______, KC_MINS,    KC_EQL,     KC_LBRC,    KC_RBRC,    KC_BSLS, _______, _______, _______, _______, _______, _______, _______, _______, _______,
+  _______, LCTL(KC_T), LCTL(KC_C), LCTL(KC_H), LCTL(KC_U), KC_QUOT, _______, _______, _______, _______, _______, _______, _______, _______, _______,
+  _______, _______,    _______,    _______,    _______,    _______, _______, _______, _______, _______, _______, _______, _______, _______, _______
 ),
 
 /* Adjust (Lower then the Adjust key)
@@ -186,9 +225,9 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * |------+------+------+------+------+------+------+------+------+------+------+------+------+------+------|
  * |      | Boot |      |      |      |      |      |      |      |      |      |      |      |      |      |
  * |------+------+------+------+------+------+------+------+------+------+------+------+------+------+------|
- * |      |      |      |      |      |      |      |      |      |      | Host |BWPO A|QWERTY|      |      |
+ * |      |      |      |      |      |      |      |      |      |      | Host | BWPO |BWPO A|QWERTY|      |
  * |------+------+------+------+------+------+------+------+------+------+------+------+------+------+------|
- * |      |      |      |      |      |      |      |      |      |      |Save H|Save A|Save Q|      |      |
+ * |      |      |      |      |      |      |      |      |      |      |Save H|Save B|Save A|Save Q|      |
  * |------+------+------+------+------+------+------+------+------+------+------+------+------+------+------|
  * |      |      |      |      |      |      |      |      |      |      |      |      |      |      |      |
  * `--------------------------------------------------------------------------------------------------------'
@@ -196,8 +235,8 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 [_ADJUST] = LAYOUT_ortho_5x15(
   XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
   XXXXXXX, QK_BOOT, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
-  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, HOST,    BWPO_FA, QWERTY,  XXXXXXX, XXXXXXX,
-  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, SAVE_HO, SAVE_FA, SAVE_QW, XXXXXXX, XXXXXXX,
+  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, HOST,    BWPO,    BWPO_FA, QWERTY,  XXXXXXX,
+  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, SAVE_HO, SAVE_BW, SAVE_FA, SAVE_QW, XXXXXXX,
   XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX
 )
 };
@@ -219,6 +258,21 @@ const key_override_t *key_overrides[] = {
     &bfa_colon_override,
     &bfa_question_override,
 };
+
+#define LAYER_BIT(layer) ((layer_state_t)1 << (layer))
+
+static layer_state_t apply_bwpo_layer(layer_state_t state, uint8_t layer, uint8_t bwpo_layer);
+
+layer_state_t layer_state_set_user(layer_state_t state) {
+    return apply_bwpo_layer(state, _LOWER, _BWPO_LOWER);
+}
+
+// On the bwpo base layer, a bwpo layer applies together with the layer that it
+// completes
+static layer_state_t apply_bwpo_layer(layer_state_t state, uint8_t layer, uint8_t bwpo_layer) {
+    if (get_highest_layer(default_layer_state) == _BWPO && layer_state_cmp(state, layer)) return state | LAYER_BIT(bwpo_layer);
+    return state & ~LAYER_BIT(bwpo_layer);
+}
 
 // The Lock key sends the AL Terminal Lock/Screensaver usage of the Consumer page,
 // which does not depend on the keyboard layout of the host. QMK has no keycode
