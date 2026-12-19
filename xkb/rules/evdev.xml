@@ -17,9 +17,9 @@
       <variantList>
         <variant>
           <configItem>
-            <name>full</name>
+            <name>iso</name>
             <shortDescription>bwpo</shortDescription>
-            <description>bwpo (full)</description>
+            <description>bwpo (iso)</description>
           </configItem>
         </variant>
       </variantList>

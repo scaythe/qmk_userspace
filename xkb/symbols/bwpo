@@ -43,7 +43,7 @@ default xkb_symbols "ortho" {
     key <AC11> { [ ugrave, Ugrave ] };
 };
 
-// bwpo full
+// bwpo iso
 //
 // ┌─────┬─────┬─────┬─────┬─────┬─────┬─────┬─────┬─────┬─────┬─────┬─────┬─────┲━━━━━━━━━┓
 // │     │     │     │     │     │     │     │     │     │     │     │     │     ┃ ⌫ Bksp  ┃
@@ -62,12 +62,12 @@ default xkb_symbols "ortho" {
 // ┃Ctrl   ┃Meta   ┃Alt    ┃ ␣ Spc                           _ ┃AltGr ⇮┃Meta   ┃Ctrl   ┃
 // ┗━━━━━━━┻━━━━━━━┻━━━━━━━┹───────────────────────────────────┺━━━━━━━┻━━━━━━━┻━━━━━━━┛
 
-xkb_symbols "full" {
+xkb_symbols "iso" {
     include "pc(pc105)"
     include "level3(ralt_switch)"
     include "bwpo(common)"
 
-    name[Group1]="bwpo (full)";
+    name[Group1]="bwpo (iso)";
 
     key <AE11> { [ F13 ] };
 
