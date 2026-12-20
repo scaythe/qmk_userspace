@@ -33,10 +33,10 @@ Without `--local`, the task also needs `gh` authenticated on GitHub. mise
 installs `gh`, and the `nu` that runs the task, from the `[tools]` section of
 `mise.toml`.
 
-To put the ID75 in bootloader mode, tap Raise twice, then hold Raise and press
-the key at the position of B. Two quick presses on the reset button under the
-PCB, or holding the top-left key while plugging the keyboard in, also put it in
-bootloader mode.
+To put the ID75 in bootloader mode, tap Raise twice, then hold the top right key
+and press the key at the position of B. Two quick presses on the reset button
+under the PCB, or holding the top-left key while plugging the keyboard in, also
+put it in bootloader mode.
 
 ## Host keyboard layout
 
@@ -85,9 +85,10 @@ describes them, and how to bind Lock to locking the session.
 - Pressing a Raise key while NavNum is active switches to the Function layer,
   which holds the function keys. On the BWPO layer, Function also holds the
   accented letters and the editing shortcuts of `bwpo(ortho)`
-- Holding a Raise key while Function is active switches to the Adjust layer,
-  which holds the keys for the bootloader and the layers for the host keyboard
-  layouts. A tap on that key ends Function
+- Holding the top right key of Function activates the Adjust layer, which holds
+  the keys for the bootloader and the layers for the host keyboard layouts
+- A third press on a Raise key ends Function, so that the presses on Raise go
+  from the base layer to NavNum, then to Function, then back to the base layer
 
 The editing keys of NavNum are keys of the USB HID standard, which do not depend
 on the keyboard layout of the host. The editing shortcuts of the BWPO layer send

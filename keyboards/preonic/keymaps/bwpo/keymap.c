@@ -33,7 +33,7 @@ enum preonic_layers {
 };
 
 // A Raise key pressed again while NavNum is pending activates the Function
-// layer, and a third press activates the Adjust layer.
+// layer, and a third press returns to the base layer.
 #define RAISE OSL(_NAVNUM)
 #define FUNCTION OSL(_FUNCTION)
 #define ADJUST MO(_ADJUST)
@@ -195,7 +195,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
 /* Function (Raise twice)
  * ,-----------------------------------------------------------------------------------.
- * |      |      |      |      |      |      |      |      |      |      |      |      |
+ * |      |      |      |      |      |      |      |      |      |      |      |Adjust|
  * |------+------+------+------+------+------+------+------+------+------+------+------|
  * |      |  F1  |  F2  |  F3  |  F4  | Lock |PrtScr| XXXX | XXXX | XXXX |ScrLck|      |
  * |------+------+------+------+------+-------------+------+------+------+------+------|
@@ -203,15 +203,15 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * |------+------+------+------+------+------|------+------+------+------+------+------|
  * |      |  F9  |  F10 |  F11 |  F12 |  F13 | XXXX | XXXX | XXXX | XXXX | XXXX |      |
  * |------+------+------+------+------+------+------+------+------+------+------+------|
- * |      |      |      |Adjust|      |      |      |      |Adjust|      |      |      |
+ * |      |      |      | XXXX |      |      |      |      | XXXX |      |      |      |
  * `-----------------------------------------------------------------------------------'
  */
 [_FUNCTION] = LAYOUT_preonic_grid( \
-  _______, _______, _______, _______, _______, _______,     _______, _______, _______, _______, _______, _______, \
+  _______, _______, _______, _______, _______, _______,     _______, _______, _______, _______, _______, ADJUST,  \
   _______, KC_F1,   KC_F2,   KC_F3,   KC_F4,   LOCK_SCREEN, KC_PSCR, XXXXXXX, XXXXXXX, XXXXXXX, KC_SCRL, _______, \
   _______, KC_F5,   KC_F6,   KC_F7,   KC_F8,   KC_MPLY,     KC_INS,  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, _______, \
   _______, KC_F9,   KC_F10,  KC_F11,  KC_F12,  KC_F13,      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, _______, \
-  _______, _______, _______, ADJUST,  _______, _______,     _______, _______, ADJUST,  _______, _______, _______  \
+  _______, _______, _______, XXXXXXX, _______, _______,     _______, _______, XXXXXXX, _______, _______, _______  \
 ),
 
 /* bwpo function
@@ -239,7 +239,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   _______, _______, _______, _______, _______, _______, _______,          _______,    _______,    _______,    _______,    _______  \
 ),
 
-/* Adjust (Raise twice, then Raise held)
+/* Adjust (Raise twice, then the top right key held)
  * ,-----------------------------------------------------------------------------------.
  * |  F1  |  F2  |  F3  |  F4  |  F5  |  F6  |  F7  |  F8  |  F9  |  F10 |  F11 |  F12 |
  * |------+------+------+------+------+------+------+------+------+------+------+------|

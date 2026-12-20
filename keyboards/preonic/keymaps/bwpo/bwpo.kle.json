@@ -213,7 +213,7 @@
         "8",
         "9",
         "0",
-        "F13"
+        "Adjust"
     ],
     [
         "Tab",
@@ -267,12 +267,12 @@
         "Ctrl",
         "Sys",
         "Alt",
-        "Adjust",
+        "",
         "AltGr",
         "Space",
         "Enter",
         "AltGr",
-        "Adjust",
+        "",
         "Alt",
         "Sys",
         "Ctrl"
