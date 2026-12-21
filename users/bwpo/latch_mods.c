@@ -33,12 +33,12 @@ _Static_assert(ARRAY_SIZE(key_mods) == MOD_KEY_COUNT,
                "latch modifier key");
 
 // The key sends its modifier to the host like a regular modifier key, from
-// its press to its release. A tap also latches the modifier in the
+// its press to its release. Its release can also latch the modifier in the
 // keyboard, which sends it again with the next key.
 typedef struct {
-    bool        held;
-    key_press_t press;
-    // Started on the release after a tap, never while the key is held
+    bool       held;
+    latching_t latching;
+    // Started on the release of the key, so never while the key is held
     latch_t latch;
 } latch_mod_key_t;
 
@@ -87,9 +87,9 @@ void end_expired_latched_mods(void) {
     latched_mods_expired_keymap(expired_mods);
 }
 
-void use_held_latch_mod_keys(void) {
+void cancel_held_latch_mods_latching(void) {
     for (uint8_t i = 0; i < MOD_KEY_COUNT; i++)
-        if (mod_keys[i].held) set_other_key_pressed(&mod_keys[i].press);
+        if (mod_keys[i].held) cancel_latching(&mod_keys[i].latching);
 }
 
 __attribute__((weak)) void latched_mods_changed_keymap(
@@ -138,11 +138,11 @@ static void notify_latched_mods(void) {
     latched_mods_changed_keymap(latched_mods);
 }
 
-// The modifier is sent to the host on the press, without waiting to tell a
-// tap from a hold
+// The modifier is sent to the host on the press, without waiting for the
+// release
 static void press_mod_key(latch_mod_key_t *key, uint8_t mod) {
     key->held = true;
-    start_key_press(&key->press, key->latch.latched);
+    start_latching(&key->latching, key->latch.latched);
     end_latch(&key->latch);
     register_mods(mod);
 }
@@ -150,11 +150,11 @@ static void press_mod_key(latch_mod_key_t *key, uint8_t mod) {
 static void release_mod_key(latch_mod_key_t *key, uint8_t mod) {
     key->held = false;
     unregister_mods(mod);
-    if (is_latching(&key->press)) start_latch(&key->latch);
+    if (is_latching(&key->latching)) start_latch(&key->latch);
 }
 
 static void use_mod_key(latch_mod_key_t *key, uint8_t mod) {
-    if (key->held) set_other_key_pressed(&key->press);
+    if (key->held) cancel_latching(&key->latching);
     if (key->latch.latched) register_mods(mod);
 }
 

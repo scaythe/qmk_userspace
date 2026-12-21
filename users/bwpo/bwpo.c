@@ -24,10 +24,10 @@ __attribute__((weak)) bool process_record_keymap(uint16_t     keycode,
     return true;
 }
 
-// The layer keys see every key, those of the keymap included, to tell a tap
-// from a hold. The latch modifiers see every key but the layer keys, to
-// know when a held or latched modifier is used. Caps Lock sees every key,
-// after the latch modifiers.
+// The layer keys see every key, those of the keymap included, to know when
+// a press cancels the latching of the held layer keys. The latch modifiers
+// see every key but the layer keys, to know when a held or latched modifier
+// is used. Caps Lock sees every key, after the latch modifiers.
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     bool continues = process_layer_keys(keycode, record) &&
                      process_latch_mods(keycode, record) &&

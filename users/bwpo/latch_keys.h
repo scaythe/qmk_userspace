@@ -12,30 +12,31 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-// The two mechanisms of a latch key, as readme.md describes: the press of
-// the key, which tells a tap from a hold, and the latch that a tap starts.
+// The two mechanisms of a latch key, as readme.md describes: the latching
+// of a press of the key, which tells whether its release starts a latch,
+// and the latch itself.
 
 #pragma once
 
-#include QMK_KEYBOARD_H
+#include "tapping.h"
 
 typedef struct {
-    uint16_t pressed_at;
-    bool     other_key_pressed;
+    tapping_t tapping;
     // The press ended the latch of the layer or the modifier of the key
     bool ended_latch;
-} key_press_t;
+} latching_t;
 
 typedef struct {
     bool     latched;
     uint16_t latched_since;
 } latch_t;
 
-// The caller ends the latch that the press ends
-void start_key_press(key_press_t *press, bool ends_latch);
-void set_other_key_pressed(key_press_t *press);
+// Called on the press of the key. The caller ends the latch that the press
+// ends.
+void start_latching(latching_t *latching, bool ends_latch);
+void cancel_latching(latching_t *latching);
 // Whether the release of the press starts a latch
-bool is_latching(const key_press_t *press);
+bool is_latching(const latching_t *latching);
 
 void start_latch(latch_t *latch);
 void end_latch(latch_t *latch);

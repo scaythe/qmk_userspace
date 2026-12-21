@@ -19,14 +19,13 @@
 #define MAX_LAYER_KEYS 8
 
 typedef struct {
-    keypos_t    position;
-    uint8_t     layer;
-    key_press_t press;
-    // A tap on a latch layer key latches its layer, a tap on an MO key
-    // does not
-    bool latches_on_tap;
-    // Started on the release after a tap: the layer then applies to the
-    // next key only
+    keypos_t   position;
+    uint8_t    layer;
+    latching_t latching;
+    // A latch layer key can latch its layer, an MO key cannot
+    bool can_latch;
+    // Started on the release of a latching press: the layer then applies
+    // to the next key only
     latch_t latch;
 } layer_key_t;
 
@@ -46,7 +45,7 @@ static void          press_layer_key(uint16_t keycode, keypos_t position);
 static uint8_t       get_key_layer(uint16_t keycode);
 static void          release_layer_key(keypos_t position);
 static bool          is_latched_layer(uint8_t layer);
-static void          mark_other_key_pressed(void);
+static void          cancel_layer_keys_latching(void);
 static void          remove_latched_layer_key(void);
 static void          add_layer_key(layer_key_t key);
 static layer_key_t  *find_held_layer_key(keypos_t position);
@@ -107,19 +106,19 @@ static layer_key_t *find_latched_layer_key(void) {
 }
 
 static bool process_other_key(keyrecord_t *record) {
-    if (record->event.pressed) mark_other_key_pressed();
+    if (record->event.pressed) cancel_layer_keys_latching();
     return true;
 }
 
 static void press_layer_key(uint16_t keycode, keypos_t position) {
     uint8_t     layer = get_key_layer(keycode);
     layer_key_t key   = {
-        .position       = position,
-        .layer          = layer,
-        .latches_on_tap = is_latch_layer_key(keycode),
+        .position  = position,
+        .layer     = layer,
+        .can_latch = is_latch_layer_key(keycode),
     };
-    start_key_press(&key.press, is_latched_layer(layer));
-    mark_other_key_pressed();
+    start_latching(&key.latching, is_latched_layer(layer));
+    cancel_layer_keys_latching();
     remove_latched_layer_key();
     add_layer_key(key);
     apply_layer_keys();
@@ -148,9 +147,9 @@ static bool is_latched_layer(uint8_t layer) {
     return false;
 }
 
-static void mark_other_key_pressed(void) {
+static void cancel_layer_keys_latching(void) {
     for (uint8_t i = 0; i < layer_key_count; i++)
-        set_other_key_pressed(&layer_keys[i].press);
+        cancel_latching(&layer_keys[i].latching);
 }
 
 static void remove_latched_layer_key(void) {
@@ -174,9 +173,9 @@ static layer_key_t *find_held_layer_key(keypos_t position) {
     return NULL;
 }
 
-// A tap on a key whose layer another held key applies latches nothing
+// A key whose layer another held key applies latches nothing
 static bool latches_layer(const layer_key_t *key) {
-    return key->latches_on_tap && is_latching(&key->press) &&
+    return key->can_latch && is_latching(&key->latching) &&
            !is_layer_held_by_another_key(key);
 }
 

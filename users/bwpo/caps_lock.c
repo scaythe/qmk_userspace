@@ -17,12 +17,12 @@
 
 static bool toggles_caps_lock(uint16_t keycode);
 
-// The press of the Shift key also counts as a use of the held latch
+// The press of the Shift key also cancels the latching of the held latch
 // modifier keys, so that it latches no Shift
 void process_caps_lock(uint16_t keycode, keyrecord_t *record) {
     if (!record->event.pressed || !toggles_caps_lock(keycode)) return;
     tap_code(KC_CAPS);
-    use_held_latch_mod_keys();
+    cancel_held_latch_mods_latching();
 }
 
 // A Shift key pressed while Caps Lock is on, or while the host sees the

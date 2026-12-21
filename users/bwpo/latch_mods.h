@@ -13,8 +13,7 @@
  */
 
 // Latch modifier keys are the LA_* keys of bwpo_keycodes.h. These
-// functions handle them without delaying any key to tell a tap from a hold,
-// as readme.md describes.
+// functions handle them without delaying any key, as readme.md describes.
 
 #pragma once
 
@@ -24,9 +23,9 @@ bool process_latch_mods(uint16_t keycode, keyrecord_t *record);
 void post_process_latch_mods(uint16_t keycode, keyrecord_t *record);
 void end_expired_latched_mods(void);
 
-// Counts the press of each held latch modifier key as a hold, so that its
+// Cancels the latching of each held latch modifier key, so that its
 // release latches nothing
-void use_held_latch_mod_keys(void);
+void cancel_held_latch_mods_latching(void);
 
 // Called with the latched modifiers each time they change. By default, it
 // does nothing.

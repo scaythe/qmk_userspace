@@ -10,8 +10,8 @@ Code shared by the bwpo keymaps. QMK builds it with every keymap named `bwpo`.
 ## Latch keys
 
 The latch layer keys and the latch modifier keys follow the same rules, which
-delay no key. `latch_keys.c` tells a tap from a hold, and keeps the latch that a
-tap starts:
+delay no key. `tapping.c` tells a tap from a hold, and `latch_keys.c` keeps the
+latch that a tap starts:
 
 - A latch key applies its layer or its modifier from its press to its release,
   like a regular key
