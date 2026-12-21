@@ -94,19 +94,19 @@ The editing keys of NavNum are keys of the USB HID standard, which do not depend
 on the keyboard layout of the host. The editing shortcuts of the BWPO layer send
 Ctrl with the keys of the `bwpo(ortho)` keyboard layout.
 
-## One-shot keys
+## Latch keys
 
-The Raise and Symbol keys are one-shot layer keys. The
+The Raise and Symbol keys are latch layer keys. The
 [readme of the bwpo userspace](../../../../../users/bwpo/readme.md#layer-keys)
 describes how they work.
 
-Shift, Ctrl, Alt and RAlt are one-shot modifiers. A tap applies the modifier to
-the next key, and holding the key applies it until its release. The
-[readme of the bwpo userspace](../../../../../users/bwpo/readme.md#one-shot-modifiers)
+Shift, Ctrl, Alt and RAlt are latch modifiers. A tap applies the modifier to the
+next key, and holding the key applies it until its release. The
+[readme of the bwpo userspace](../../../../../users/bwpo/readme.md#latch-modifiers)
 describes how they work.
 
 The Shift keys turn Caps Lock on and off by sending the Caps Lock keycode, as
 the
-[readme of the bwpo userspace](../../../../../users/bwpo/readme.md#one-shot-modifiers)
+[readme of the bwpo userspace](../../../../../users/bwpo/readme.md#latch-modifiers)
 describes. The host must not remap that keycode, as the xkb option
 `compose:caps` does.

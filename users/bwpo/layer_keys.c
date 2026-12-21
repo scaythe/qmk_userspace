@@ -13,28 +13,28 @@
  */
 
 #include "layer_keys.h"
-#include "oneshot_mods.h"
+#include "latch_mods.h"
 
-// Like QMK, a pending layer ends after ONESHOT_TIMEOUT only when it is
+// A latched layer ends after LATCH_TIMEOUT only when LATCH_TIMEOUT is
 // defined and positive
-#if defined(ONESHOT_TIMEOUT) && ONESHOT_TIMEOUT > 0
-#    define PENDING_LAYER_TIMES_OUT
+#if defined(LATCH_TIMEOUT) && LATCH_TIMEOUT > 0
+#    define LATCHED_LAYER_TIMES_OUT
 #endif
 
-// Number of layer keys that can be held or pending at the same time
+// Number of layer keys that can be held or latched at the same time
 #define MAX_LAYER_KEYS 8
 
 typedef struct {
     keypos_t position;
     uint8_t  layer;
     uint16_t pressed_at;
-    // A tap on a one-shot layer key leaves its layer pending, a tap on an
-    // MO key does not
-    bool taps_to_pending;
+    // A tap on a latch layer key latches its layer, a tap on an MO key
+    // does not
+    bool latches_on_tap;
     // Released after a tap, its layer applies to the next key only
-    bool pending;
+    bool latched;
     bool other_key_pressed;
-    // Pressed while its layer was pending
+    // Pressed while its layer was latched
     bool cancels_on_tap;
 } layer_key_t;
 
@@ -45,27 +45,27 @@ static uint8_t     layer_key_count = 0;
 // Layers that the layer keys turned on
 static layer_state_t applied_layers = 0;
 
-#ifdef PENDING_LAYER_TIMES_OUT
-static uint16_t pending_since;
+#ifdef LATCHED_LAYER_TIMES_OUT
+static uint16_t latched_since;
 #endif
 
 static bool is_layer_key(uint16_t keycode);
-static bool is_oneshot_layer_key(uint16_t keycode);
+static bool is_latch_layer_key(uint16_t keycode);
 static bool is_modifier_key(uint16_t keycode);
-#ifdef PENDING_LAYER_TIMES_OUT
-static layer_key_t *find_pending_layer_key(void);
+#ifdef LATCHED_LAYER_TIMES_OUT
+static layer_key_t *find_latched_layer_key(void);
 #endif
 static bool          process_other_key(keyrecord_t *record);
 static void          press_layer_key(uint16_t keycode, keypos_t position);
 static uint8_t       get_key_layer(uint16_t keycode);
 static void          release_layer_key(keypos_t position);
-static void          leave_layer_pending(layer_key_t *key);
-static bool          is_pending_layer(uint8_t layer);
+static void          latch_layer(layer_key_t *key);
+static bool          is_latched_layer(uint8_t layer);
 static void          mark_other_key_pressed(void);
-static void          remove_pending_layer_key(void);
+static void          remove_latched_layer_key(void);
 static void          add_layer_key(layer_key_t key);
 static layer_key_t  *find_held_layer_key(keypos_t position);
-static bool          leaves_layer_pending(const layer_key_t *key);
+static bool          latches_layer(const layer_key_t *key);
 static bool          is_layer_held_by_another_key(const layer_key_t *key);
 static void          remove_layer_key(const layer_key_t *key);
 static void          apply_layer_keys(void);
@@ -80,48 +80,47 @@ bool process_layer_keys(uint16_t keycode, keyrecord_t *record) {
     return false;
 }
 
-// The pending layer applies to the key that QMK has just processed, and
+// The latched layer applies to the key that QMK has just processed, and
 // ends after it, unless that key is a modifier
 void post_process_layer_keys(uint16_t keycode, keyrecord_t *record) {
     if (!record->event.pressed || is_layer_key(keycode) ||
         is_modifier_key(keycode))
         return;
-    remove_pending_layer_key();
+    remove_latched_layer_key();
     apply_layer_keys();
 }
 
-void end_expired_pending_layer(void) {
-#ifdef PENDING_LAYER_TIMES_OUT
-    layer_key_t *key = find_pending_layer_key();
-    if (key == NULL || timer_elapsed(pending_since) < ONESHOT_TIMEOUT)
-        return;
+void end_expired_latched_layer(void) {
+#ifdef LATCHED_LAYER_TIMES_OUT
+    layer_key_t *key = find_latched_layer_key();
+    if (key == NULL || timer_elapsed(latched_since) < LATCH_TIMEOUT) return;
     uint8_t layer = key->layer;
     remove_layer_key(key);
     apply_layer_keys();
-    pending_layer_expired_keymap(layer);
+    latched_layer_expired_keymap(layer);
 #endif
 }
 
-__attribute__((weak)) void pending_layer_expired_keymap(uint8_t layer) {}
+__attribute__((weak)) void latched_layer_expired_keymap(uint8_t layer) {}
 
 static bool is_layer_key(uint16_t keycode) {
-    return is_oneshot_layer_key(keycode) || IS_QK_MOMENTARY(keycode);
+    return is_latch_layer_key(keycode) || IS_QK_MOMENTARY(keycode);
 }
 
-static bool is_oneshot_layer_key(uint16_t keycode) {
-    return keycode >= ONESHOT_LAYER_KEYCODES_START &&
-           keycode < ONESHOT_LAYER_KEYCODES_END;
+static bool is_latch_layer_key(uint16_t keycode) {
+    return keycode >= LATCH_LAYER_KEYCODES_START &&
+           keycode < LATCH_LAYER_KEYCODES_END;
 }
 
 static bool is_modifier_key(uint16_t keycode) {
-    return IS_MODIFIER_KEYCODE(keycode) || is_oneshot_mod_key(keycode) ||
+    return IS_MODIFIER_KEYCODE(keycode) || is_latch_mod_key(keycode) ||
            IS_QK_LAYER_MOD(keycode);
 }
 
-#ifdef PENDING_LAYER_TIMES_OUT
-static layer_key_t *find_pending_layer_key(void) {
+#ifdef LATCHED_LAYER_TIMES_OUT
+static layer_key_t *find_latched_layer_key(void) {
     for (uint8_t i = 0; i < layer_key_count; i++)
-        if (layer_keys[i].pending) return &layer_keys[i];
+        if (layer_keys[i].latched) return &layer_keys[i];
     return NULL;
 }
 #endif
@@ -134,44 +133,44 @@ static bool process_other_key(keyrecord_t *record) {
 static void press_layer_key(uint16_t keycode, keypos_t position) {
     uint8_t     layer = get_key_layer(keycode);
     layer_key_t key   = {
-        .position        = position,
-        .layer           = layer,
-        .pressed_at      = timer_read(),
-        .taps_to_pending = is_oneshot_layer_key(keycode),
-        .cancels_on_tap  = is_pending_layer(layer),
+        .position       = position,
+        .layer          = layer,
+        .pressed_at     = timer_read(),
+        .latches_on_tap = is_latch_layer_key(keycode),
+        .cancels_on_tap = is_latched_layer(layer),
     };
     mark_other_key_pressed();
-    remove_pending_layer_key();
+    remove_latched_layer_key();
     add_layer_key(key);
     apply_layer_keys();
 }
 
 static uint8_t get_key_layer(uint16_t keycode) {
-    if (is_oneshot_layer_key(keycode))
-        return keycode - ONESHOT_LAYER_KEYCODES_START;
+    if (is_latch_layer_key(keycode))
+        return keycode - LATCH_LAYER_KEYCODES_START;
     return QK_MOMENTARY_GET_LAYER(keycode);
 }
 
 static void release_layer_key(keypos_t position) {
     layer_key_t *key = find_held_layer_key(position);
     if (key == NULL) return;
-    if (leaves_layer_pending(key))
-        leave_layer_pending(key);
+    if (latches_layer(key))
+        latch_layer(key);
     else
         remove_layer_key(key);
     apply_layer_keys();
 }
 
-static void leave_layer_pending(layer_key_t *key) {
-    key->pending = true;
-#ifdef PENDING_LAYER_TIMES_OUT
-    pending_since = timer_read();
+static void latch_layer(layer_key_t *key) {
+    key->latched = true;
+#ifdef LATCHED_LAYER_TIMES_OUT
+    latched_since = timer_read();
 #endif
 }
 
-static bool is_pending_layer(uint8_t layer) {
+static bool is_latched_layer(uint8_t layer) {
     for (uint8_t i = 0; i < layer_key_count; i++)
-        if (layer_keys[i].pending && layer_keys[i].layer == layer)
+        if (layer_keys[i].latched && layer_keys[i].layer == layer)
             return true;
     return false;
 }
@@ -181,12 +180,12 @@ static void mark_other_key_pressed(void) {
         layer_keys[i].other_key_pressed = true;
 }
 
-static void remove_pending_layer_key(void) {
+static void remove_latched_layer_key(void) {
     for (uint8_t i = layer_key_count; i > 0; i--)
-        if (layer_keys[i - 1].pending) remove_layer_key(&layer_keys[i - 1]);
+        if (layer_keys[i - 1].latched) remove_layer_key(&layer_keys[i - 1]);
 }
 
-// When MAX_LAYER_KEYS layer keys are already held or pending, the key does
+// When MAX_LAYER_KEYS layer keys are already held or latched, the key does
 // nothing
 static void add_layer_key(layer_key_t key) {
     if (layer_key_count == MAX_LAYER_KEYS) return;
@@ -195,24 +194,24 @@ static void add_layer_key(layer_key_t key) {
 
 static layer_key_t *find_held_layer_key(keypos_t position) {
     for (uint8_t i = 0; i < layer_key_count; i++)
-        if (!layer_keys[i].pending &&
+        if (!layer_keys[i].latched &&
             KEYEQ(layer_keys[i].position, position))
             return &layer_keys[i];
     return NULL;
 }
 
 // A tap is a press shorter than TAPPING_TERM during which no other key was
-// pressed. A tap on the key of a pending layer cancels that layer. A tap on
+// pressed. A tap on the key of a latched layer cancels that layer. A tap on
 // a key whose layer another held key applies does nothing.
-static bool leaves_layer_pending(const layer_key_t *key) {
-    return key->taps_to_pending && !key->other_key_pressed &&
+static bool latches_layer(const layer_key_t *key) {
+    return key->latches_on_tap && !key->other_key_pressed &&
            timer_elapsed(key->pressed_at) < TAPPING_TERM &&
            !key->cancels_on_tap && !is_layer_held_by_another_key(key);
 }
 
 static bool is_layer_held_by_another_key(const layer_key_t *key) {
     for (uint8_t i = 0; i < layer_key_count; i++)
-        if (&layer_keys[i] != key && !layer_keys[i].pending &&
+        if (&layer_keys[i] != key && !layer_keys[i].latched &&
             layer_keys[i].layer == key->layer)
             return true;
     return false;

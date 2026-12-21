@@ -16,9 +16,9 @@
 
 #pragma once
 
-// Delay in milliseconds after which a tapped one-shot key is released if no
+// Delay in milliseconds after which a latched layer or modifier ends if no
 // other key is pressed
-#define ONESHOT_TIMEOUT 5000
+#define LATCH_TIMEOUT 5000
 
 // Only the layer of the last pressed layer key applies, as the readme of
 // users/bwpo describes

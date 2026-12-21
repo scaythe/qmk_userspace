@@ -86,28 +86,28 @@ The editing keys of NavNum are keys of the USB HID standard, which do not depend
 on the keyboard layout of the host. The editing shortcuts of the BWPO layer send
 Ctrl with the keys of the `bwpo(ortho)` keyboard layout.
 
-## One-shot keys
+## Latch keys
 
-The Raise and Symbol keys are one-shot layer keys. The
+The Raise and Symbol keys are latch layer keys. The
 [readme of the bwpo userspace](../../../../users/bwpo/readme.md#layer-keys)
 describes how they work.
 
-Shift, Ctrl, Alt and RAlt are one-shot modifiers. A tap applies the modifier to
-the next key, and holding the key applies it until its release. The
-[readme of the bwpo userspace](../../../../users/bwpo/readme.md#one-shot-modifiers)
+Shift, Ctrl, Alt and RAlt are latch modifiers. A tap applies the modifier to the
+next key, and holding the key applies it until its release. The
+[readme of the bwpo userspace](../../../../users/bwpo/readme.md#latch-modifiers)
 describes how they work.
 
 The keymap has no Caps Lock key. The Shift keys turn Caps Lock on and off by
 sending the Caps Lock keycode, as the
-[readme of the bwpo userspace](../../../../users/bwpo/readme.md#one-shot-modifiers)
+[readme of the bwpo userspace](../../../../users/bwpo/readme.md#latch-modifiers)
 describes. The host must not remap that keycode, as the xkb option
 `compose:caps` does.
 
 ## Sounds
 
 The keyboard plays a note when a NavNum, Function, Adjust or symbol layer is
-activated, or when a one-shot modifier starts waiting, with a different note for
-each layer and each modifier. When a layer ends or a modifier stops waiting, the
-keyboard plays a low C. When a pending layer or a waiting modifier expires, it
-plays the note of that layer or modifier, then the same note an octave lower.
-The Audio key of the Adjust layer turns the audio on or off.
+activated, or when a modifier is latched, with a different note for each layer
+and each modifier. When a layer or a latched modifier ends, the keyboard plays a
+low C. When a latched layer or modifier expires, it plays the note of that layer
+or modifier, then the same note an octave lower. The Audio key of the Adjust
+layer turns the audio on or off.

@@ -17,7 +17,7 @@
 #include QMK_KEYBOARD_H
 #include "bwpo_keycodes.h"
 #include "layer_keys.h"
-#include "oneshot_mods.h"
+#include "latch_mods.h"
 
 // The EEPROM holds the number of the saved base layer, so a change in the
 // order of these layers can change the layer that the keyboard starts on
@@ -34,10 +34,10 @@ enum preonic_layers {
     _ADJUST,
 };
 
-// A Raise key pressed again while NavNum is pending activates the Function
+// A Raise key pressed again while NavNum is latched activates the Function
 // layer, and a third press returns to the base layer.
-#define RAISE OSH_LAYER(_NAVNUM)
-#define FUNCTION OSH_LAYER(_FUNCTION)
+#define RAISE LA_LAYER(_NAVNUM)
+#define FUNCTION LA_LAYER(_FUNCTION)
 #define ADJUST MO(_ADJUST)
 
 #define HOST DF(_HOST)
@@ -70,8 +70,8 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   KC_ESC,   KC_1,    KC_2,     KC_3,  KC_4,     KC_5,   KC_6,   KC_7,     KC_8,    KC_9,     KC_0,    KC_F13,   \
   KC_TAB,   KC_Q,    KC_W,     KC_E,  KC_R,     KC_T,   KC_Y,   KC_U,     KC_I,    KC_O,     KC_P,    KC_APP,   \
   KC_BSPC,  KC_A,    KC_S,     KC_D,  KC_F,     KC_G,   KC_H,   KC_J,     KC_K,    KC_L,     KC_SCLN, KC_DEL,   \
-  OSH_LSFT, KC_Z,    KC_X,     KC_C,  KC_V,     KC_B,   KC_N,   KC_M,     KC_COMM, KC_DOT,   KC_SLSH, OSH_RSFT, \
-  OSH_LCTL, KC_LGUI, OSH_LALT, RAISE, OSH_RALT, KC_SPC, KC_ENT, OSH_RALT, RAISE,   OSH_LALT, KC_RGUI, OSH_RCTL  \
+  LA_LSFT,  KC_Z,    KC_X,     KC_C,  KC_V,     KC_B,   KC_N,   KC_M,     KC_COMM, KC_DOT,   KC_SLSH, LA_RSFT,  \
+  LA_LCTL,  KC_LGUI, LA_LALT,  RAISE, LA_RALT,  KC_SPC, KC_ENT, LA_RALT,  RAISE,   LA_LALT,  KC_RGUI, LA_RCTL   \
 ),
 
 /* bwpo
@@ -100,11 +100,11 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * `-----------------------------------------------------------------------------------'
  */
 [_BWPO_FOR_AZERTY] = LAYOUT_preonic_grid( \
-  _______, S(KC_1), S(KC_2), S(KC_3), S(KC_4),              S(KC_5), S(KC_6), S(KC_7),              S(KC_8), S(KC_9), S(KC_0), _______, \
-  _______, KC_B,    KC_Z,    KC_P,    KC_O,                 KC_W,    KC_SCLN, KC_V,                 KC_D,    KC_L,    KC_J,    _______, \
-  _______, KC_Q,    KC_U,    KC_I,    KC_E,                 KC_M,    KC_C,    KC_T,                 KC_S,    KC_R,    KC_N,    _______, \
-  _______, KC_3,    KC_Y,    KC_X,    S(KC_COMM),           KC_K,    KC_4,    KC_A,                 KC_G,    KC_H,    KC_F,    _______, \
-  _______, _______, _______, _______, OSH_LAYER(_BFA_SYMB), _______, _______, OSH_LAYER(_BFA_SYMB), _______, _______, _______, _______  \
+  _______, S(KC_1), S(KC_2), S(KC_3), S(KC_4),             S(KC_5), S(KC_6), S(KC_7),             S(KC_8), S(KC_9), S(KC_0), _______, \
+  _______, KC_B,    KC_Z,    KC_P,    KC_O,                KC_W,    KC_SCLN, KC_V,                KC_D,    KC_L,    KC_J,    _______, \
+  _______, KC_Q,    KC_U,    KC_I,    KC_E,                KC_M,    KC_C,    KC_T,                KC_S,    KC_R,    KC_N,    _______, \
+  _______, KC_3,    KC_Y,    KC_X,    S(KC_COMM),          KC_K,    KC_4,    KC_A,                KC_G,    KC_H,    KC_F,    _______, \
+  _______, _______, _______, _______, LA_LAYER(_BFA_SYMB), _______, _______, LA_LAYER(_BFA_SYMB), _______, _______, _______, _______  \
 ),
 
 /* bwpo for azerty symbols
@@ -142,11 +142,11 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * `-----------------------------------------------------------------------------------'
  */
 [_QWERTY] = LAYOUT_preonic_grid( \
-  _______, _______, _______, _______, _______,            _______, _______, _______,            _______, _______, _______, KC_GRV,  \
-  _______, _______, _______, _______, _______,            _______, _______, _______,            _______, _______, _______, _______, \
-  _______, _______, _______, _______, _______,            _______, _______, _______,            _______, _______, _______, _______, \
-  _______, _______, _______, _______, _______,            _______, _______, _______,            _______, _______, _______, _______, \
-  _______, _______, _______, _______, OSH_LAYER(_Q_SYMB), _______, _______, OSH_LAYER(_Q_SYMB), _______, _______, _______, _______  \
+  _______, _______, _______, _______, _______,           _______, _______, _______,           _______, _______, _______, KC_GRV,  \
+  _______, _______, _______, _______, _______,           _______, _______, _______,           _______, _______, _______, _______, \
+  _______, _______, _______, _______, _______,           _______, _______, _______,           _______, _______, _______, _______, \
+  _______, _______, _______, _______, _______,           _______, _______, _______,           _______, _______, _______, _______, \
+  _______, _______, _______, _______, LA_LAYER(_Q_SYMB), _______, _______, LA_LAYER(_Q_SYMB), _______, _______, _______, _______  \
 ),
 
 /* qwerty symbols
@@ -311,8 +311,8 @@ static layer_state_t apply_bwpo_layer(layer_state_t state, uint8_t layer,
 
 #ifdef AUDIO_ENABLE
 // Plays a note when a NavNum, Function, Adjust or symbol layer is
-// activated, or when a one-shot modifier starts waiting, and a low note
-// when it ends. When a pending layer or a waiting modifier expires, its
+// activated, or when a modifier is latched, and a low note when it ends.
+// When a latched layer or modifier expires, its
 // note is followed by the same note an octave lower.
 //
 // The notes stay at or below C5. With the dac_basic driver, B5 froze the
@@ -361,7 +361,7 @@ static void play_layer_song(layer_state_t state) {
         PLAY_SONG(off_song);
 }
 
-void pending_layer_expired_keymap(uint8_t layer) {
+void latched_layer_expired_keymap(uint8_t layer) {
     if (layer == _NAVNUM)
         PLAY_SONG(navnum_expired_song);
     else if (layer == _FUNCTION)
@@ -370,19 +370,19 @@ void pending_layer_expired_keymap(uint8_t layer) {
         PLAY_SONG(symbols_expired_song);
 }
 
-// A modifier that starts waiting plays its note, and the end of a wait
-// plays the low note
-void oneshot_mods_changed_keymap(uint8_t waiting_mods) {
-    static uint8_t previous_waiting_mods = 0;
-    uint8_t        new_mods = waiting_mods & ~previous_waiting_mods;
-    previous_waiting_mods   = waiting_mods;
+// A modifier that is latched plays its note, and the end of a latch plays
+// the low note
+void latched_mods_changed_keymap(uint8_t latched_mods) {
+    static uint8_t previous_latched_mods = 0;
+    uint8_t        new_mods = latched_mods & ~previous_latched_mods;
+    previous_latched_mods   = latched_mods;
     if (new_mods)
         play_mod_on_song(new_mods);
     else
         PLAY_SONG(off_song);
 }
 
-void oneshot_mods_expired_keymap(uint8_t expired_mods) {
+void latched_mods_expired_keymap(uint8_t expired_mods) {
     play_mod_expired_song(expired_mods);
 }
 

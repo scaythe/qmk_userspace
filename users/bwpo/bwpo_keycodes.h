@@ -29,22 +29,22 @@ enum bwpo_keycodes {
     // First keycode after the consumer keys
     CONSUMER_KEYCODES_END,
 
-    // One-shot modifier keys, as oneshot_mods.h describes
-    ONESHOT_MOD_KEYCODES_START = CONSUMER_KEYCODES_END,
-    OSH_LSFT                   = ONESHOT_MOD_KEYCODES_START,
-    OSH_RSFT,
-    OSH_LCTL,
-    OSH_RCTL,
-    OSH_LALT,
-    OSH_RALT,
-    // First keycode after the one-shot modifier keys
-    ONESHOT_MOD_KEYCODES_END,
+    // Latch modifier keys, as latch_mods.h describes
+    LATCH_MOD_KEYCODES_START = CONSUMER_KEYCODES_END,
+    LA_LSFT                  = LATCH_MOD_KEYCODES_START,
+    LA_RSFT,
+    LA_LCTL,
+    LA_RCTL,
+    LA_LALT,
+    LA_RALT,
+    // First keycode after the latch modifier keys
+    LATCH_MOD_KEYCODES_END,
 
-    // One-shot layer keys, one for each layer, as layer_keys.h describes
-    ONESHOT_LAYER_KEYCODES_START = ONESHOT_MOD_KEYCODES_END,
-    // First keycode after the one-shot layer keys
-    ONESHOT_LAYER_KEYCODES_END = ONESHOT_LAYER_KEYCODES_START + MAX_LAYER,
+    // Latch layer keys, one for each layer, as layer_keys.h describes
+    LATCH_LAYER_KEYCODES_START = LATCH_MOD_KEYCODES_END,
+    // First keycode after the latch layer keys
+    LATCH_LAYER_KEYCODES_END = LATCH_LAYER_KEYCODES_START + MAX_LAYER,
 };
 
-// The one-shot layer key of a layer
-#define OSH_LAYER(layer) (ONESHOT_LAYER_KEYCODES_START + (layer))
+// The latch layer key of a layer
+#define LA_LAYER(layer) (LATCH_LAYER_KEYCODES_START + (layer))
