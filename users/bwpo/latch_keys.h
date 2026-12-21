@@ -22,6 +22,8 @@
 typedef struct {
     uint16_t pressed_at;
     bool     other_key_pressed;
+    // The press ended the latch of the layer or the modifier of the key
+    bool ended_latch;
 } key_press_t;
 
 typedef struct {
@@ -29,9 +31,11 @@ typedef struct {
     uint16_t latched_since;
 } latch_t;
 
-void start_key_press(key_press_t *press);
+// The caller ends the latch that the press ends
+void start_key_press(key_press_t *press, bool ends_latch);
 void set_other_key_pressed(key_press_t *press);
-bool is_tap(const key_press_t *press);
+// Whether the release of the press starts a latch
+bool is_latching(const key_press_t *press);
 
 void start_latch(latch_t *latch);
 void end_latch(latch_t *latch);

@@ -25,8 +25,6 @@ typedef struct {
     // A tap on a latch layer key latches its layer, a tap on an MO key
     // does not
     bool latches_on_tap;
-    // Pressed while its layer was latched
-    bool cancels_on_tap;
     // Started on the release after a tap: the layer then applies to the
     // next key only
     latch_t latch;
@@ -119,9 +117,8 @@ static void press_layer_key(uint16_t keycode, keypos_t position) {
         .position       = position,
         .layer          = layer,
         .latches_on_tap = is_latch_layer_key(keycode),
-        .cancels_on_tap = is_latched_layer(layer),
     };
-    start_key_press(&key.press);
+    start_key_press(&key.press, is_latched_layer(layer));
     mark_other_key_pressed();
     remove_latched_layer_key();
     add_layer_key(key);
@@ -177,11 +174,10 @@ static layer_key_t *find_held_layer_key(keypos_t position) {
     return NULL;
 }
 
-// A tap on the key of a latched layer cancels that layer. A tap on a key
-// whose layer another held key applies does nothing.
+// A tap on a key whose layer another held key applies latches nothing
 static bool latches_layer(const layer_key_t *key) {
-    return key->latches_on_tap && is_tap(&key->press) &&
-           !key->cancels_on_tap && !is_layer_held_by_another_key(key);
+    return key->latches_on_tap && is_latching(&key->press) &&
+           !is_layer_held_by_another_key(key);
 }
 
 static bool is_layer_held_by_another_key(const layer_key_t *key) {

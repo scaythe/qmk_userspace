@@ -38,8 +38,7 @@ _Static_assert(ARRAY_SIZE(key_mods) == MOD_KEY_COUNT,
 typedef struct {
     bool        held;
     key_press_t press;
-    // Pressed while its modifier was latched
-    bool    cancels_on_tap;
+    // Started on the release after a tap, never while the key is held
     latch_t latch;
 } latch_mod_key_t;
 
@@ -142,22 +141,16 @@ static void notify_latched_mods(void) {
 // The modifier is sent to the host on the press, without waiting to tell a
 // tap from a hold
 static void press_mod_key(latch_mod_key_t *key, uint8_t mod) {
-    key->held           = true;
-    key->cancels_on_tap = key->latch.latched;
-    start_key_press(&key->press);
+    key->held = true;
+    start_key_press(&key->press, key->latch.latched);
+    end_latch(&key->latch);
     register_mods(mod);
 }
 
-// A tap latches the modifier, unless it is a tap on a key whose modifier
-// was latched, which cancels the latched modifier
 static void release_mod_key(latch_mod_key_t *key, uint8_t mod) {
     key->held = false;
     unregister_mods(mod);
-    if (!is_tap(&key->press)) return;
-    if (key->cancels_on_tap)
-        end_latch(&key->latch);
-    else
-        start_latch(&key->latch);
+    if (is_latching(&key->press)) start_latch(&key->latch);
 }
 
 static void use_mod_key(latch_mod_key_t *key, uint8_t mod) {
@@ -165,11 +158,10 @@ static void use_mod_key(latch_mod_key_t *key, uint8_t mod) {
     if (key->latch.latched) register_mods(mod);
 }
 
-// The modifier stays sent while the key is held
 static void end_latched_mod(latch_mod_key_t *key, uint8_t mod) {
     if (!key->latch.latched) return;
     end_latch(&key->latch);
-    if (!key->held) unregister_mods(mod);
+    unregister_mods(mod);
 }
 
 static uint8_t get_latched_mods(void) {

@@ -21,7 +21,8 @@ tap starts:
 - A tap also latches the layer or the modifier of the key, as the latch actions
   of xkb do on the host: the layer or the modifier then applies to the next key
   only
-- A tap on a key while its layer or its modifier is latched ends the latch
+- A second press on a key ends the latch of its layer or its modifier, and
+  cannot start a new latch
 - If the `config.h` of the keymap sets `LATCH_TIMEOUT` to a positive value, a
   latch ends after this delay when no other key is pressed. Otherwise, it lasts
   until the next key ends it

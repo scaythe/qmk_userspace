@@ -14,20 +14,21 @@
 
 #include "latch_keys.h"
 
-void start_key_press(key_press_t *press) {
+static bool is_tap(const key_press_t *press);
+
+void start_key_press(key_press_t *press, bool ends_latch) {
     press->pressed_at        = timer_read();
     press->other_key_pressed = false;
+    press->ended_latch       = ends_latch;
 }
 
 void set_other_key_pressed(key_press_t *press) {
     press->other_key_pressed = true;
 }
 
-// A tap is a press shorter than TAPPING_TERM during which no other key was
-// pressed
-bool is_tap(const key_press_t *press) {
-    return !press->other_key_pressed &&
-           timer_elapsed(press->pressed_at) < TAPPING_TERM;
+// A press that ended a latch cannot start a new one
+bool is_latching(const key_press_t *press) {
+    return is_tap(press) && !press->ended_latch;
 }
 
 void start_latch(latch_t *latch) {
@@ -46,4 +47,11 @@ bool is_latch_expired(const latch_t *latch) {
 #else
     return false;
 #endif
+}
+
+// A tap is a press shorter than TAPPING_TERM during which no other key was
+// pressed
+static bool is_tap(const key_press_t *press) {
+    return !press->other_key_pressed &&
+           timer_elapsed(press->pressed_at) < TAPPING_TERM;
 }
