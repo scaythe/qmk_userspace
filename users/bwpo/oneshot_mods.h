@@ -29,7 +29,7 @@ void end_expired_oneshot_mods(void);
 // default, it does nothing.
 void oneshot_mods_changed_keymap(uint8_t waiting_mods);
 
-// Called with the waiting one-shot modifiers that are released after
+// Called with the waiting one-shot modifiers that end after
 // ONESHOT_TIMEOUT, after oneshot_mods_changed_keymap. By default, it does
 // nothing.
 void oneshot_mods_expired_keymap(uint8_t expired_mods);

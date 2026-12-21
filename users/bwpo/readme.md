@@ -42,32 +42,29 @@ calls it with a pending layer that ends after `ONESHOT_TIMEOUT`.
 ## One-shot modifiers
 
 `oneshot_mods.c` handles the one-shot modifier keys of the keymaps, the `OSH_*`
-keys of `bwpo_keycodes.h`, in place of the OSM keys of QMK. Like the layer keys,
-it tells a tap from a hold without delaying any key:
+keys of `bwpo_keycodes.h`, in place of the OSM keys of QMK. A one-shot modifier
+key sends its modifier to the host from its press to its release, like a regular
+modifier key. A tap on the key also leaves its modifier waiting in the keyboard:
 
-- A one-shot modifier key sends its modifier as soon as it is pressed
-- If another key is pressed while the key is held, or if the press lasts longer
-  than `TAPPING_TERM`, the modifier is released with the key. A key held during
-  a click of the mouse thus gives its modifier to the click only
-- Otherwise, the modifier stays held after the release of the key, and waits for
-  the next key that is neither a modifier nor a layer key. It is released once
-  QMK has sent the press of that key. The host sees the modifier held while it
-  waits, so a mouse click gets it too
-- A press on the key while its modifier waits keeps the modifier held. If no
-  other key is pressed during this press, the release of the key releases the
-  modifier
+- A tap is a press shorter than `TAPPING_TERM` during which no other key is
+  pressed
+- The keyboard sends a waiting modifier again with the next key that is neither
+  a modifier nor a layer key, and ends it after that key. A click of the mouse
+  does not get a waiting modifier
+- A tap on the key while its modifier waits ends the waiting modifier
 - If the `config.h` of the keymap sets `ONESHOT_TIMEOUT` to a positive value, a
-  waiting modifier is released after this delay
+  waiting modifier ends after this delay
 
 A keymap can define a `oneshot_mods_changed_keymap` function, which the
 userspace calls with the waiting modifiers each time they change, and a
 `oneshot_mods_expired_keymap` function, which it calls with the modifiers that
-it releases after `ONESHOT_TIMEOUT`.
+end after `ONESHOT_TIMEOUT`.
 
-Tapping both Shift keys turns Caps Lock on, and tapping one of them turns it
-off. When the Shift of the other side is held or waiting, or when Caps Lock is
-on, a tap on a one-shot Shift sends Caps Lock instead, and releases a waiting
-Shift. The host reports the state of Caps Lock through the keyboard LEDs.
+A tap on a Shift key while the other Shift key is held turns Caps Lock on or
+off, and a tap on a Shift key while Caps Lock is on turns it off. Such a tap
+sends Caps Lock instead of leaving Shift waiting, and ends a waiting Shift of
+the other side. The host reports the state of Caps Lock through the keyboard
+LEDs.
 
 ## Consumer keys
 

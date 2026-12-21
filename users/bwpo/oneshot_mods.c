@@ -14,8 +14,8 @@
 
 #include "oneshot_mods.h"
 
-// Like QMK, a waiting modifier is released after ONESHOT_TIMEOUT only when
-// it is defined and positive
+// Like QMK, a waiting modifier ends after ONESHOT_TIMEOUT only when it is
+// defined and positive
 #if defined(ONESHOT_TIMEOUT) && ONESHOT_TIMEOUT > 0
 #    define WAITING_MOD_TIMES_OUT
 #endif
@@ -38,23 +38,17 @@ _Static_assert(ARRAY_SIZE(oneshot_key_mods) == ONESHOT_KEY_COUNT,
                "oneshot_key_mods must give the modifier of the last "
                "one-shot modifier key");
 
-// The host sees the modifier held in every state but RELEASED
-typedef enum {
-    RELEASED,
-    // The key is held, and no other key was pressed since its press
-    HELD_UNUSED,
-    // The key is held, and another key was pressed since its press
-    HELD_USED,
-    // The key was released before any other key was pressed, and the
-    // modifier waits for the next key
-    WAITING,
-} oneshot_state_t;
-
+// The key sends its modifier to the host like a regular modifier key, from
+// its press to its release. A tap also leaves the modifier waiting in the
+// keyboard, which sends it again with the next key.
 typedef struct {
-    oneshot_state_t state;
-    uint16_t        pressed_at;
+    bool     held;
+    uint16_t pressed_at;
+    // Another key was pressed since the press of the key
+    bool used;
     // Pressed while its modifier was waiting
     bool cancels_on_tap;
+    bool waiting;
 #ifdef WAITING_MOD_TIMES_OUT
     uint16_t waiting_since;
 #endif
@@ -69,17 +63,17 @@ static bool is_expired(const oneshot_key_t *key);
 #endif
 static bool process_oneshot_mod_key(uint16_t keycode, keyrecord_t *record);
 static bool is_ignored_key(uint16_t keycode);
-static void use_held_mods(void);
-static void release_waiting_mods(void);
+static void use_oneshot_mods(void);
+static void end_waiting_mods(void);
 static void notify_waiting_mods(void);
 static void press_oneshot_key(oneshot_key_t *key, uint8_t mod);
 static void release_oneshot_key(oneshot_key_t *key, uint8_t mod);
 static bool is_tap(const oneshot_key_t *key);
-static void use_held_mod(oneshot_key_t *key);
+static void use_oneshot_key(oneshot_key_t *key, uint8_t mod);
+static void end_waiting_mod(oneshot_key_t *key, uint8_t mod);
 static bool toggles_caps_lock(uint8_t mod);
-static void toggle_caps_lock(oneshot_key_t *key, uint8_t mod);
+static void toggle_caps_lock(uint8_t mod);
 static void wait_with_mod(oneshot_key_t *key);
-static void release_mod(oneshot_key_t *key, uint8_t mod);
 static uint8_t get_mirror_mod(uint8_t mod);
 static uint8_t get_waiting_mods(void);
 
@@ -88,21 +82,22 @@ bool is_oneshot_mod_key(uint16_t keycode) {
            keycode < ONESHOT_MOD_KEYCODES_END;
 }
 
-// The press of a key uses the held modifiers, unless it is a regular
-// modifier key. The caller must not pass the keys that must not use them,
-// such as the layer keys.
+// The press of a key uses the held modifiers, and sends the waiting
+// modifiers with it, unless it is a regular modifier key. The caller must
+// not pass the keys that must not use them, such as the layer keys.
 bool process_oneshot_mods(uint16_t keycode, keyrecord_t *record) {
     if (is_oneshot_mod_key(keycode))
         return process_oneshot_mod_key(keycode, record);
-    if (record->event.pressed && !is_ignored_key(keycode)) use_held_mods();
+    if (record->event.pressed && !is_ignored_key(keycode))
+        use_oneshot_mods();
     return true;
 }
 
 // The waiting modifiers apply to the key that QMK has just processed, and
-// are released after it, unless that key is a regular modifier key
+// end after it, unless that key is a regular modifier key
 void post_process_oneshot_mods(uint16_t keycode, keyrecord_t *record) {
     if (!record->event.pressed || is_ignored_key(keycode)) return;
-    release_waiting_mods();
+    end_waiting_mods();
 }
 
 void end_expired_oneshot_mods(void) {
@@ -114,7 +109,7 @@ void end_expired_oneshot_mods(void) {
     if (expired_mods == 0) return;
     for (uint8_t i = 0; i < ONESHOT_KEY_COUNT; i++)
         if (expired_mods & oneshot_key_mods[i])
-            release_mod(&oneshot_keys[i], oneshot_key_mods[i]);
+            oneshot_keys[i].waiting = false;
     notify_waiting_mods();
     oneshot_mods_expired_keymap(expired_mods);
 #endif
@@ -125,7 +120,7 @@ __attribute__((weak)) void oneshot_mods_changed_keymap(
 
 #ifdef WAITING_MOD_TIMES_OUT
 static bool is_expired(const oneshot_key_t *key) {
-    return key->state == WAITING &&
+    return key->waiting &&
            timer_elapsed(key->waiting_since) >= ONESHOT_TIMEOUT;
 }
 #endif
@@ -145,51 +140,19 @@ static bool process_oneshot_mod_key(uint16_t keycode, keyrecord_t *record) {
     return false;
 }
 
-// The modifier is sent to the host on the press, without waiting to tell a
-// tap from a hold
-static void press_oneshot_key(oneshot_key_t *key, uint8_t mod) {
-    key->pressed_at     = timer_read();
-    key->cancels_on_tap = key->state == WAITING;
-    if (key->state == RELEASED) register_mods(mod);
-    key->state = HELD_UNUSED;
-}
-
-// A tap leaves the modifier waiting, unless it is a tap on a key whose
-// modifier was waiting, or a tap that toggles Caps Lock
-static void release_oneshot_key(oneshot_key_t *key, uint8_t mod) {
-    if (!is_tap(key) || key->cancels_on_tap)
-        release_mod(key, mod);
-    else if (toggles_caps_lock(mod))
-        toggle_caps_lock(key, mod);
-    else
-        wait_with_mod(key);
-}
-
-// A tap is a press shorter than TAPPING_TERM during which no other key was
-// pressed. A longer press releases the modifier with the key.
-static bool is_tap(const oneshot_key_t *key) {
-    return key->state == HELD_UNUSED &&
-           timer_elapsed(key->pressed_at) < TAPPING_TERM;
-}
-
-// A regular modifier key does not use the waiting modifiers
+// A regular modifier key does not use the one-shot modifiers
 static bool is_ignored_key(uint16_t keycode) {
     return IS_MODIFIER_KEYCODE(keycode);
 }
 
-static void use_held_mods(void) {
+static void use_oneshot_mods(void) {
     for (uint8_t i = 0; i < ONESHOT_KEY_COUNT; i++)
-        use_held_mod(&oneshot_keys[i]);
+        use_oneshot_key(&oneshot_keys[i], oneshot_key_mods[i]);
 }
 
-static void use_held_mod(oneshot_key_t *key) {
-    if (key->state == HELD_UNUSED) key->state = HELD_USED;
-}
-
-static void release_waiting_mods(void) {
+static void end_waiting_mods(void) {
     for (uint8_t i = 0; i < ONESHOT_KEY_COUNT; i++)
-        if (oneshot_keys[i].state == WAITING)
-            release_mod(&oneshot_keys[i], oneshot_key_mods[i]);
+        end_waiting_mod(&oneshot_keys[i], oneshot_key_mods[i]);
     notify_waiting_mods();
 }
 
@@ -200,8 +163,51 @@ static void notify_waiting_mods(void) {
     oneshot_mods_changed_keymap(waiting_mods);
 }
 
+// The modifier is sent to the host on the press, without waiting to tell a
+// tap from a hold
+static void press_oneshot_key(oneshot_key_t *key, uint8_t mod) {
+    key->held           = true;
+    key->pressed_at     = timer_read();
+    key->used           = false;
+    key->cancels_on_tap = key->waiting;
+    register_mods(mod);
+}
+
+// A tap leaves the modifier waiting, unless it is a tap on a key whose
+// modifier was waiting, which cancels the waiting modifier, or a tap that
+// toggles Caps Lock
+static void release_oneshot_key(oneshot_key_t *key, uint8_t mod) {
+    key->held = false;
+    unregister_mods(mod);
+    if (!is_tap(key)) return;
+    if (key->cancels_on_tap)
+        key->waiting = false;
+    else if (toggles_caps_lock(mod))
+        toggle_caps_lock(mod);
+    else
+        wait_with_mod(key);
+}
+
+// A tap is a press shorter than TAPPING_TERM during which no other key was
+// pressed
+static bool is_tap(const oneshot_key_t *key) {
+    return !key->used && timer_elapsed(key->pressed_at) < TAPPING_TERM;
+}
+
+static void use_oneshot_key(oneshot_key_t *key, uint8_t mod) {
+    if (key->held) key->used = true;
+    if (key->waiting) register_mods(mod);
+}
+
+// The modifier stays sent while the key is held
+static void end_waiting_mod(oneshot_key_t *key, uint8_t mod) {
+    if (!key->waiting) return;
+    key->waiting = false;
+    if (!key->held) unregister_mods(mod);
+}
+
 // A tap on a one-shot Shift toggles Caps Lock when Caps Lock is on, or when
-// the Shift of the other side is held or waiting. The host reports the
+// the host sees the Shift of the other side held. The host reports the
 // state of Caps Lock through the keyboard LEDs.
 static bool toggles_caps_lock(uint8_t mod) {
     if (mod != MOD_BIT(KC_LSFT) && mod != MOD_BIT(KC_RSFT)) return false;
@@ -209,27 +215,19 @@ static bool toggles_caps_lock(uint8_t mod) {
     return (get_mods() & get_mirror_mod(mod)) != 0;
 }
 
-// Releases the tapped Shift and a waiting Shift of the other side, then
-// sends Caps Lock
-static void toggle_caps_lock(oneshot_key_t *key, uint8_t mod) {
-    release_mod(key, mod);
+// Ends a waiting Shift of the other side, then sends Caps Lock
+static void toggle_caps_lock(uint8_t mod) {
     for (uint8_t i = 0; i < ONESHOT_KEY_COUNT; i++)
-        if (oneshot_keys[i].state == WAITING &&
-            oneshot_key_mods[i] == get_mirror_mod(mod))
-            release_mod(&oneshot_keys[i], oneshot_key_mods[i]);
+        if (oneshot_key_mods[i] == get_mirror_mod(mod))
+            oneshot_keys[i].waiting = false;
     tap_code(KC_CAPS);
 }
 
 static void wait_with_mod(oneshot_key_t *key) {
-    key->state = WAITING;
+    key->waiting = true;
 #ifdef WAITING_MOD_TIMES_OUT
     key->waiting_since = timer_read();
 #endif
-}
-
-static void release_mod(oneshot_key_t *key, uint8_t mod) {
-    key->state = RELEASED;
-    unregister_mods(mod);
 }
 
 // The 8-bit modifiers hold the left side in the low four bits and the right
@@ -241,7 +239,6 @@ static uint8_t get_mirror_mod(uint8_t mod) {
 static uint8_t get_waiting_mods(void) {
     uint8_t waiting_mods = 0;
     for (uint8_t i = 0; i < ONESHOT_KEY_COUNT; i++)
-        if (oneshot_keys[i].state == WAITING)
-            waiting_mods |= oneshot_key_mods[i];
+        if (oneshot_keys[i].waiting) waiting_mods |= oneshot_key_mods[i];
     return waiting_mods;
 }
