@@ -13,18 +13,13 @@
  */
 
 #include "latch_mods.h"
+#include "latch_keys.h"
 
-// A latched modifier ends after LATCH_TIMEOUT only when LATCH_TIMEOUT is
-// defined and positive
-#if defined(LATCH_TIMEOUT) && LATCH_TIMEOUT > 0
-#    define LATCHED_MOD_TIMES_OUT
-#endif
-
-#define LATCH_KEY_COUNT (LATCH_MOD_KEYCODES_END - LATCH_MOD_KEYCODES_START)
+#define MOD_KEY_COUNT (LATCH_MOD_KEYCODES_END - LATCH_MOD_KEYCODES_START)
 
 // The modifier of each latch modifier key, at the index of its keycode
 // from LATCH_MOD_KEYCODES_START
-static const uint8_t latch_key_mods[] = {
+static const uint8_t key_mods[] = {
     [LA_LSFT - LATCH_MOD_KEYCODES_START] = MOD_BIT(KC_LSFT),
     [LA_RSFT - LATCH_MOD_KEYCODES_START] = MOD_BIT(KC_RSFT),
     [LA_LCTL - LATCH_MOD_KEYCODES_START] = MOD_BIT(KC_LCTL),
@@ -33,47 +28,37 @@ static const uint8_t latch_key_mods[] = {
     [LA_RALT - LATCH_MOD_KEYCODES_START] = MOD_BIT(KC_RALT),
 };
 
-_Static_assert(ARRAY_SIZE(latch_key_mods) == LATCH_KEY_COUNT,
-               "latch_key_mods must give the modifier of the last "
+_Static_assert(ARRAY_SIZE(key_mods) == MOD_KEY_COUNT,
+               "key_mods must give the modifier of the last "
                "latch modifier key");
 
 // The key sends its modifier to the host like a regular modifier key, from
 // its press to its release. A tap also latches the modifier in the
 // keyboard, which sends it again with the next key.
 typedef struct {
-    bool     held;
-    uint16_t pressed_at;
-    // Another key was pressed since the press of the key
-    bool used;
+    bool        held;
+    key_press_t press;
     // Pressed while its modifier was latched
-    bool cancels_on_tap;
-    bool latched;
-#ifdef LATCHED_MOD_TIMES_OUT
-    uint16_t latched_since;
-#endif
-} latch_key_t;
+    bool    cancels_on_tap;
+    latch_t latch;
+} latch_mod_key_t;
 
-static latch_key_t latch_keys[LATCH_KEY_COUNT];
+static latch_mod_key_t mod_keys[MOD_KEY_COUNT];
 
 static uint8_t notified_latched_mods = 0;
 
-#ifdef LATCHED_MOD_TIMES_OUT
-static bool is_expired(const latch_key_t *key);
-#endif
 static bool    is_latch_mod_key(uint16_t keycode);
 static bool    process_latch_mod_key(uint16_t keycode, keyrecord_t *record);
 static bool    is_ignored_key(uint16_t keycode);
 static void    use_latch_mods(void);
 static void    end_latched_mods(void);
 static void    notify_latched_mods(void);
-static void    press_latch_key(latch_key_t *key, uint8_t mod);
-static void    release_latch_key(latch_key_t *key, uint8_t mod);
-static bool    is_tap(const latch_key_t *key);
-static void    use_latch_key(latch_key_t *key, uint8_t mod);
-static void    end_latched_mod(latch_key_t *key, uint8_t mod);
+static void    press_mod_key(latch_mod_key_t *key, uint8_t mod);
+static void    release_mod_key(latch_mod_key_t *key, uint8_t mod);
+static void    use_mod_key(latch_mod_key_t *key, uint8_t mod);
+static void    end_latched_mod(latch_mod_key_t *key, uint8_t mod);
 static bool    toggles_caps_lock(uint8_t mod);
 static void    toggle_caps_lock(uint8_t mod);
-static void    latch_mod(latch_key_t *key);
 static uint8_t get_mirror_mod(uint8_t mod);
 static uint8_t get_latched_mods(void);
 
@@ -95,27 +80,19 @@ void post_process_latch_mods(uint16_t keycode, keyrecord_t *record) {
 }
 
 void end_expired_latched_mods(void) {
-#ifdef LATCHED_MOD_TIMES_OUT
     uint8_t expired_mods = 0;
-    for (uint8_t i = 0; i < LATCH_KEY_COUNT; i++)
-        if (is_expired(&latch_keys[i])) expired_mods |= latch_key_mods[i];
+    for (uint8_t i = 0; i < MOD_KEY_COUNT; i++)
+        if (is_latch_expired(&mod_keys[i].latch))
+            expired_mods |= key_mods[i];
     if (expired_mods == 0) return;
-    for (uint8_t i = 0; i < LATCH_KEY_COUNT; i++)
-        if (expired_mods & latch_key_mods[i]) latch_keys[i].latched = false;
+    for (uint8_t i = 0; i < MOD_KEY_COUNT; i++)
+        if (expired_mods & key_mods[i]) end_latch(&mod_keys[i].latch);
     notify_latched_mods();
     latched_mods_expired_keymap(expired_mods);
-#endif
 }
 
 __attribute__((weak)) void latched_mods_changed_keymap(
     uint8_t latched_mods) {}
-
-#ifdef LATCHED_MOD_TIMES_OUT
-static bool is_expired(const latch_key_t *key) {
-    return key->latched &&
-           timer_elapsed(key->latched_since) >= LATCH_TIMEOUT;
-}
-#endif
 
 __attribute__((weak)) void latched_mods_expired_keymap(
     uint8_t expired_mods) {}
@@ -130,9 +107,9 @@ static bool is_latch_mod_key(uint16_t keycode) {
 static bool process_latch_mod_key(uint16_t keycode, keyrecord_t *record) {
     uint8_t index = keycode - LATCH_MOD_KEYCODES_START;
     if (record->event.pressed)
-        press_latch_key(&latch_keys[index], latch_key_mods[index]);
+        press_mod_key(&mod_keys[index], key_mods[index]);
     else
-        release_latch_key(&latch_keys[index], latch_key_mods[index]);
+        release_mod_key(&mod_keys[index], key_mods[index]);
     notify_latched_mods();
     return false;
 }
@@ -143,13 +120,13 @@ static bool is_ignored_key(uint16_t keycode) {
 }
 
 static void use_latch_mods(void) {
-    for (uint8_t i = 0; i < LATCH_KEY_COUNT; i++)
-        use_latch_key(&latch_keys[i], latch_key_mods[i]);
+    for (uint8_t i = 0; i < MOD_KEY_COUNT; i++)
+        use_mod_key(&mod_keys[i], key_mods[i]);
 }
 
 static void end_latched_mods(void) {
-    for (uint8_t i = 0; i < LATCH_KEY_COUNT; i++)
-        end_latched_mod(&latch_keys[i], latch_key_mods[i]);
+    for (uint8_t i = 0; i < MOD_KEY_COUNT; i++)
+        end_latched_mod(&mod_keys[i], key_mods[i]);
     notify_latched_mods();
 }
 
@@ -162,44 +139,37 @@ static void notify_latched_mods(void) {
 
 // The modifier is sent to the host on the press, without waiting to tell a
 // tap from a hold
-static void press_latch_key(latch_key_t *key, uint8_t mod) {
+static void press_mod_key(latch_mod_key_t *key, uint8_t mod) {
     key->held           = true;
-    key->pressed_at     = timer_read();
-    key->used           = false;
-    key->cancels_on_tap = key->latched;
+    key->cancels_on_tap = key->latch.latched;
+    start_key_press(&key->press);
     register_mods(mod);
 }
 
 // A tap latches the modifier, unless it is a tap on a key whose modifier
 // was latched, which cancels the latched modifier, or a tap that
 // toggles Caps Lock
-static void release_latch_key(latch_key_t *key, uint8_t mod) {
+static void release_mod_key(latch_mod_key_t *key, uint8_t mod) {
     key->held = false;
     unregister_mods(mod);
-    if (!is_tap(key)) return;
+    if (!is_tap(&key->press)) return;
     if (key->cancels_on_tap)
-        key->latched = false;
+        end_latch(&key->latch);
     else if (toggles_caps_lock(mod))
         toggle_caps_lock(mod);
     else
-        latch_mod(key);
+        start_latch(&key->latch);
 }
 
-// A tap is a press shorter than TAPPING_TERM during which no other key was
-// pressed
-static bool is_tap(const latch_key_t *key) {
-    return !key->used && timer_elapsed(key->pressed_at) < TAPPING_TERM;
-}
-
-static void use_latch_key(latch_key_t *key, uint8_t mod) {
-    if (key->held) key->used = true;
-    if (key->latched) register_mods(mod);
+static void use_mod_key(latch_mod_key_t *key, uint8_t mod) {
+    if (key->held) set_other_key_pressed(&key->press);
+    if (key->latch.latched) register_mods(mod);
 }
 
 // The modifier stays sent while the key is held
-static void end_latched_mod(latch_key_t *key, uint8_t mod) {
-    if (!key->latched) return;
-    key->latched = false;
+static void end_latched_mod(latch_mod_key_t *key, uint8_t mod) {
+    if (!key->latch.latched) return;
+    end_latch(&key->latch);
     if (!key->held) unregister_mods(mod);
 }
 
@@ -214,17 +184,10 @@ static bool toggles_caps_lock(uint8_t mod) {
 
 // Ends a latched Shift of the other side, then sends Caps Lock
 static void toggle_caps_lock(uint8_t mod) {
-    for (uint8_t i = 0; i < LATCH_KEY_COUNT; i++)
-        if (latch_key_mods[i] == get_mirror_mod(mod))
-            latch_keys[i].latched = false;
+    for (uint8_t i = 0; i < MOD_KEY_COUNT; i++)
+        if (key_mods[i] == get_mirror_mod(mod))
+            end_latch(&mod_keys[i].latch);
     tap_code(KC_CAPS);
-}
-
-static void latch_mod(latch_key_t *key) {
-    key->latched = true;
-#ifdef LATCHED_MOD_TIMES_OUT
-    key->latched_since = timer_read();
-#endif
 }
 
 // The 8-bit modifiers hold the left side in the low four bits and the right
@@ -235,7 +198,7 @@ static uint8_t get_mirror_mod(uint8_t mod) {
 
 static uint8_t get_latched_mods(void) {
     uint8_t latched_mods = 0;
-    for (uint8_t i = 0; i < LATCH_KEY_COUNT; i++)
-        if (latch_keys[i].latched) latched_mods |= latch_key_mods[i];
+    for (uint8_t i = 0; i < MOD_KEY_COUNT; i++)
+        if (mod_keys[i].latch.latched) latched_mods |= key_mods[i];
     return latched_mods;
 }

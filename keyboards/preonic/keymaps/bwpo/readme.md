@@ -88,13 +88,9 @@ Ctrl with the keys of the `bwpo(ortho)` keyboard layout.
 
 ## Latch keys
 
-The Raise and Symbol keys are latch layer keys. The
-[readme of the bwpo userspace](../../../../users/bwpo/readme.md#layer-keys)
-describes how they work.
-
-Shift, Ctrl, Alt and RAlt are latch modifiers. A tap applies the modifier to the
-next key, and holding the key applies it until its release. The
-[readme of the bwpo userspace](../../../../users/bwpo/readme.md#latch-modifiers)
+The Raise and Symbol keys are latch layer keys, and Shift, Ctrl, Alt and RAlt
+are latch modifiers. The
+[readme of the bwpo userspace](../../../../users/bwpo/readme.md#latch-keys)
 describes how they work.
 
 The keymap has no Caps Lock key. The Shift keys turn Caps Lock on and off by
