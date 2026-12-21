@@ -35,10 +35,6 @@ MO keys, whose tap latches nothing:
 
 - When several layer keys are held or latched, their layers apply together, and
   the one that comes last in the keymap takes precedence, as in QMK
-- If the `config.h` of the keymap defines `LAST_LAYER_KEY_WINS`, only the layer
-  of the last pressed layer key applies, even when the layer of an older one
-  comes after it in the keymap. When the last one is released, the layer of the
-  previous one applies again
 - A layer key pressed while a layer is latched ends that layer, then has its
   usual effect
 - A modifier key, regular or latch, leaves a latched layer latched

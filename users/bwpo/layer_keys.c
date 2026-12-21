@@ -97,7 +97,7 @@ static bool is_latch_layer_key(uint16_t keycode) {
 }
 
 static bool is_modifier_key(uint16_t keycode) {
-    return IS_MODIFIER_KEYCODE(keycode) || IS_QK_LAYER_MOD(keycode);
+    return IS_MODIFIER_KEYCODE(keycode);
 }
 
 static layer_key_t *find_latched_layer_key(void) {
@@ -202,14 +202,6 @@ static void apply_layer_keys(void) {
     applied_layers = layers;
 }
 
-#ifdef LAST_LAYER_KEY_WINS
-// Only the layer of the last pressed layer key applies, even when the layer
-// of an older key comes after it in the keymap
-static layer_state_t get_layer_keys_state(void) {
-    if (layer_key_count == 0) return 0;
-    return (layer_state_t)1 << layer_keys[layer_key_count - 1].layer;
-}
-#else
 // The layers of all the layer keys apply, and QMK gives precedence to the
 // one that comes last in the keymap
 static layer_state_t get_layer_keys_state(void) {
@@ -218,4 +210,3 @@ static layer_state_t get_layer_keys_state(void) {
         layers |= (layer_state_t)1 << layer_keys[i].layer;
     return layers;
 }
-#endif

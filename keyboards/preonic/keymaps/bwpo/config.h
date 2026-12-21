@@ -20,10 +20,6 @@
 // other key is pressed
 #define LATCH_TIMEOUT 5000
 
-// Only the layer of the last pressed layer key applies, as the readme of
-// users/bwpo describes
-#define LAST_LAYER_KEY_WINS
-
 #ifdef AUDIO_ENABLE
 #    define STARTUP_SONG SONG(PREONIC_SOUND)
 #endif
