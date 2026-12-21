@@ -57,9 +57,6 @@ static void    press_mod_key(latch_mod_key_t *key, uint8_t mod);
 static void    release_mod_key(latch_mod_key_t *key, uint8_t mod);
 static void    use_mod_key(latch_mod_key_t *key, uint8_t mod);
 static void    end_latched_mod(latch_mod_key_t *key, uint8_t mod);
-static bool    toggles_caps_lock(uint8_t mod);
-static void    toggle_caps_lock(uint8_t mod);
-static uint8_t get_mirror_mod(uint8_t mod);
 static uint8_t get_latched_mods(void);
 
 // The press of a key uses the held modifiers, and sends the latched
@@ -89,6 +86,11 @@ void end_expired_latched_mods(void) {
         if (expired_mods & key_mods[i]) end_latch(&mod_keys[i].latch);
     notify_latched_mods();
     latched_mods_expired_keymap(expired_mods);
+}
+
+void use_held_latch_mod_keys(void) {
+    for (uint8_t i = 0; i < MOD_KEY_COUNT; i++)
+        if (mod_keys[i].held) set_other_key_pressed(&mod_keys[i].press);
 }
 
 __attribute__((weak)) void latched_mods_changed_keymap(
@@ -147,16 +149,13 @@ static void press_mod_key(latch_mod_key_t *key, uint8_t mod) {
 }
 
 // A tap latches the modifier, unless it is a tap on a key whose modifier
-// was latched, which cancels the latched modifier, or a tap that
-// toggles Caps Lock
+// was latched, which cancels the latched modifier
 static void release_mod_key(latch_mod_key_t *key, uint8_t mod) {
     key->held = false;
     unregister_mods(mod);
     if (!is_tap(&key->press)) return;
     if (key->cancels_on_tap)
         end_latch(&key->latch);
-    else if (toggles_caps_lock(mod))
-        toggle_caps_lock(mod);
     else
         start_latch(&key->latch);
 }
@@ -171,29 +170,6 @@ static void end_latched_mod(latch_mod_key_t *key, uint8_t mod) {
     if (!key->latch.latched) return;
     end_latch(&key->latch);
     if (!key->held) unregister_mods(mod);
-}
-
-// A tap on a latch Shift key toggles Caps Lock when Caps Lock is on, or
-// when the host sees the Shift of the other side held. The host reports the
-// state of Caps Lock through the keyboard LEDs.
-static bool toggles_caps_lock(uint8_t mod) {
-    if (mod != MOD_BIT(KC_LSFT) && mod != MOD_BIT(KC_RSFT)) return false;
-    if (host_keyboard_led_state().caps_lock) return true;
-    return (get_mods() & get_mirror_mod(mod)) != 0;
-}
-
-// Ends a latched Shift of the other side, then sends Caps Lock
-static void toggle_caps_lock(uint8_t mod) {
-    for (uint8_t i = 0; i < MOD_KEY_COUNT; i++)
-        if (key_mods[i] == get_mirror_mod(mod))
-            end_latch(&mod_keys[i].latch);
-    tap_code(KC_CAPS);
-}
-
-// The 8-bit modifiers hold the left side in the low four bits and the right
-// side in the high four bits
-static uint8_t get_mirror_mod(uint8_t mod) {
-    return (uint8_t)(mod << 4 | mod >> 4);
 }
 
 static uint8_t get_latched_mods(void) {

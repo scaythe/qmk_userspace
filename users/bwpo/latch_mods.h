@@ -24,6 +24,10 @@ bool process_latch_mods(uint16_t keycode, keyrecord_t *record);
 void post_process_latch_mods(uint16_t keycode, keyrecord_t *record);
 void end_expired_latched_mods(void);
 
+// Counts the press of each held latch modifier key as a hold, so that its
+// release latches nothing
+void use_held_latch_mod_keys(void);
+
 // Called with the latched modifiers each time they change. By default, it
 // does nothing.
 void latched_mods_changed_keymap(uint8_t latched_mods);

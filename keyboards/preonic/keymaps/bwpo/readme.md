@@ -95,7 +95,7 @@ describes how they work.
 
 The keymap has no Caps Lock key. The Shift keys turn Caps Lock on and off by
 sending the Caps Lock keycode, as the
-[readme of the bwpo userspace](../../../../users/bwpo/readme.md#latch-modifiers)
+[readme of the bwpo userspace](../../../../users/bwpo/readme.md#caps-lock)
 describes. The host must not remap that keycode, as the xkb option
 `compose:caps` does.
 

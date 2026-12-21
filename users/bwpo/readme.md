@@ -61,10 +61,13 @@ userspace calls with the latched modifiers each time they change, and a
 `latched_mods_expired_keymap` function, which it calls with the modifiers that
 end after `LATCH_TIMEOUT`.
 
-A tap on a Shift key while the other Shift key is held turns Caps Lock on or
-off, and a tap on a Shift key while Caps Lock is on turns it off. Such a tap
-sends Caps Lock instead of latching Shift, and ends a latched Shift of the other
-side. The host reports the state of Caps Lock through the keyboard LEDs.
+## Caps Lock
+
+`caps_lock.c` turns Caps Lock on and off with the latch Shift keys, as the xkb
+option `shift:both_capslock_cancel` does on the host. A Shift key pressed while
+the other Shift key is held turns Caps Lock on or off, and a Shift key pressed
+while Caps Lock is on turns it off. Such a press sends Caps Lock, and latches no
+Shift. The host reports the state of Caps Lock through the keyboard LEDs.
 
 ## Consumer keys
 
