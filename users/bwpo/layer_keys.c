@@ -14,8 +14,8 @@
 
 #include "layer_keys.h"
 
-// Like QMK, a pending layer ends after ONESHOT_TIMEOUT only when it is defined
-// and positive
+// Like QMK, a pending layer ends after ONESHOT_TIMEOUT only when it is
+// defined and positive
 #if defined(ONESHOT_TIMEOUT) && ONESHOT_TIMEOUT > 0
 #    define PENDING_LAYER_TIMES_OUT
 #endif
@@ -27,7 +27,8 @@ typedef struct {
     keypos_t position;
     uint8_t  layer;
     uint16_t pressed_at;
-    // A tap on an OSL key leaves its layer pending, a tap on an MO key does not
+    // A tap on an OSL key leaves its layer pending, a tap on an MO key does
+    // not
     bool taps_to_pending;
     // Released after a tap, its layer applies to the next key only
     bool pending;
@@ -52,17 +53,18 @@ static bool is_modifier_key(uint16_t keycode);
 #ifdef PENDING_LAYER_TIMES_OUT
 static bool has_pending_layer_key(void);
 #endif
-static bool          process_other_key(keyrecord_t *record);
-static void          press_layer_key(uint16_t keycode, keypos_t position);
-static uint8_t       get_key_layer(uint16_t keycode);
-static void          release_layer_key(keypos_t position, uint16_t tapping_term);
-static void          leave_layer_pending(layer_key_t *key);
-static bool          is_pending_layer(uint8_t layer);
-static void          mark_other_key_pressed(void);
-static void          remove_pending_layer_key(void);
-static void          add_layer_key(layer_key_t key);
+static bool    process_other_key(keyrecord_t *record);
+static void    press_layer_key(uint16_t keycode, keypos_t position);
+static uint8_t get_key_layer(uint16_t keycode);
+static void    release_layer_key(keypos_t position, uint16_t tapping_term);
+static void    leave_layer_pending(layer_key_t *key);
+static bool    is_pending_layer(uint8_t layer);
+static void    mark_other_key_pressed(void);
+static void    remove_pending_layer_key(void);
+static void    add_layer_key(layer_key_t key);
 static layer_key_t  *find_held_layer_key(keypos_t position);
-static bool          leaves_layer_pending(const layer_key_t *key, uint16_t tapping_term);
+static bool          leaves_layer_pending(const layer_key_t *key,
+                                          uint16_t           tapping_term);
 static bool          is_layer_held_by_another_key(const layer_key_t *key);
 static void          remove_layer_key(const layer_key_t *key);
 static void          apply_layer_keys(void);
@@ -73,21 +75,26 @@ bool process_layer_keys(uint16_t keycode, keyrecord_t *record) {
     if (record->event.pressed)
         press_layer_key(keycode, record->event.key);
     else
-        release_layer_key(record->event.key, GET_TAPPING_TERM(keycode, record));
+        release_layer_key(record->event.key,
+                          GET_TAPPING_TERM(keycode, record));
     return false;
 }
 
-// The pending layer applies to the key that QMK has just processed, and ends
-// after it, unless that key is a modifier
+// The pending layer applies to the key that QMK has just processed, and
+// ends after it, unless that key is a modifier
 void post_process_layer_keys(uint16_t keycode, keyrecord_t *record) {
-    if (!record->event.pressed || is_layer_key(keycode) || is_modifier_key(keycode)) return;
+    if (!record->event.pressed || is_layer_key(keycode) ||
+        is_modifier_key(keycode))
+        return;
     remove_pending_layer_key();
     apply_layer_keys();
 }
 
 void end_expired_pending_layer(void) {
 #ifdef PENDING_LAYER_TIMES_OUT
-    if (!has_pending_layer_key() || timer_elapsed(pending_since) < ONESHOT_TIMEOUT) return;
+    if (!has_pending_layer_key() ||
+        timer_elapsed(pending_since) < ONESHOT_TIMEOUT)
+        return;
     remove_pending_layer_key();
     apply_layer_keys();
 #endif
@@ -98,7 +105,8 @@ static bool is_layer_key(uint16_t keycode) {
 }
 
 static bool is_modifier_key(uint16_t keycode) {
-    return IS_MODIFIER_KEYCODE(keycode) || IS_QK_ONE_SHOT_MOD(keycode) || IS_QK_LAYER_MOD(keycode);
+    return IS_MODIFIER_KEYCODE(keycode) || IS_QK_ONE_SHOT_MOD(keycode) ||
+           IS_QK_LAYER_MOD(keycode);
 }
 
 #ifdef PENDING_LAYER_TIMES_OUT
@@ -130,7 +138,8 @@ static void press_layer_key(uint16_t keycode, keypos_t position) {
 }
 
 static uint8_t get_key_layer(uint16_t keycode) {
-    if (IS_QK_ONE_SHOT_LAYER(keycode)) return QK_ONE_SHOT_LAYER_GET_LAYER(keycode);
+    if (IS_QK_ONE_SHOT_LAYER(keycode))
+        return QK_ONE_SHOT_LAYER_GET_LAYER(keycode);
     return QK_MOMENTARY_GET_LAYER(keycode);
 }
 
@@ -153,7 +162,8 @@ static void leave_layer_pending(layer_key_t *key) {
 
 static bool is_pending_layer(uint8_t layer) {
     for (uint8_t i = 0; i < layer_key_count; i++)
-        if (layer_keys[i].pending && layer_keys[i].layer == layer) return true;
+        if (layer_keys[i].pending && layer_keys[i].layer == layer)
+            return true;
     return false;
 }
 
@@ -176,20 +186,27 @@ static void add_layer_key(layer_key_t key) {
 
 static layer_key_t *find_held_layer_key(keypos_t position) {
     for (uint8_t i = 0; i < layer_key_count; i++)
-        if (!layer_keys[i].pending && KEYEQ(layer_keys[i].position, position)) return &layer_keys[i];
+        if (!layer_keys[i].pending &&
+            KEYEQ(layer_keys[i].position, position))
+            return &layer_keys[i];
     return NULL;
 }
 
-// A tap on the key of a pending layer cancels that layer. A tap on a key whose
-// layer another held key applies does nothing. A press longer than the tapping
-// term is a hold, even when no other key is pressed.
-static bool leaves_layer_pending(const layer_key_t *key, uint16_t tapping_term) {
-    return key->taps_to_pending && !key->other_key_pressed && timer_elapsed(key->pressed_at) < tapping_term && !key->cancels_on_tap && !is_layer_held_by_another_key(key);
+// A tap on the key of a pending layer cancels that layer. A tap on a key
+// whose layer another held key applies does nothing. A press longer than
+// the tapping term is a hold, even when no other key is pressed.
+static bool leaves_layer_pending(const layer_key_t *key,
+                                 uint16_t           tapping_term) {
+    return key->taps_to_pending && !key->other_key_pressed &&
+           timer_elapsed(key->pressed_at) < tapping_term &&
+           !key->cancels_on_tap && !is_layer_held_by_another_key(key);
 }
 
 static bool is_layer_held_by_another_key(const layer_key_t *key) {
     for (uint8_t i = 0; i < layer_key_count; i++)
-        if (&layer_keys[i] != key && !layer_keys[i].pending && layer_keys[i].layer == key->layer) return true;
+        if (&layer_keys[i] != key && !layer_keys[i].pending &&
+            layer_keys[i].layer == key->layer)
+            return true;
     return false;
 }
 
@@ -208,15 +225,15 @@ static void apply_layer_keys(void) {
 }
 
 #ifdef LAST_LAYER_KEY_WINS
-// Only the layer of the last pressed layer key applies, even when the layer of
-// an older key comes after it in the keymap
+// Only the layer of the last pressed layer key applies, even when the layer
+// of an older key comes after it in the keymap
 static layer_state_t get_layer_keys_state(void) {
     if (layer_key_count == 0) return 0;
     return (layer_state_t)1 << layer_keys[layer_key_count - 1].layer;
 }
 #else
-// The layers of all the layer keys apply, and QMK gives precedence to the one
-// that comes last in the keymap
+// The layers of all the layer keys apply, and QMK gives precedence to the
+// one that comes last in the keymap
 static layer_state_t get_layer_keys_state(void) {
     layer_state_t layers = 0;
     for (uint8_t i = 0; i < layer_key_count; i++)

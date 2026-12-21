@@ -24,7 +24,10 @@ static const uint16_t consumer_usages[] = {
     [SELECT_ALL - CONSUMER_KEYCODES_START]  = AC_SELECT_ALL,
 };
 
-_Static_assert(ARRAY_SIZE(consumer_usages) == CONSUMER_KEYCODES_END - CONSUMER_KEYCODES_START, "consumer_usages must give the usage of the last consumer key");
+_Static_assert(
+    ARRAY_SIZE(consumer_usages) ==
+        CONSUMER_KEYCODES_END - CONSUMER_KEYCODES_START,
+    "consumer_usages must give the usage of the last consumer key");
 
 static bool is_consumer_key(uint16_t keycode);
 
@@ -32,12 +35,14 @@ bool process_consumer_keys(uint16_t keycode, keyrecord_t *record) {
     if (!is_consumer_key(keycode)) return true;
 
     if (record->event.pressed)
-        host_consumer_send(consumer_usages[keycode - CONSUMER_KEYCODES_START]);
+        host_consumer_send(
+            consumer_usages[keycode - CONSUMER_KEYCODES_START]);
     else
         host_consumer_send(NO_CONSUMER_USAGE);
     return false;
 }
 
 static bool is_consumer_key(uint16_t keycode) {
-    return keycode >= CONSUMER_KEYCODES_START && keycode < CONSUMER_KEYCODES_END;
+    return keycode >= CONSUMER_KEYCODES_START &&
+           keycode < CONSUMER_KEYCODES_END;
 }

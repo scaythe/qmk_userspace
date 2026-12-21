@@ -17,8 +17,8 @@
 #include QMK_KEYBOARD_H
 #include "consumer_keys.h"
 
-// The EEPROM holds the number of the saved base layer, so a change in the order
-// of these layers can change the layer that the keyboard starts on
+// The EEPROM holds the number of the saved base layer, so a change in the
+// order of these layers can change the layer that the keyboard starts on
 enum preonic_layers {
     _HOST,
     _BWPO,
@@ -262,15 +262,21 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 };
 // clang-format on
 
-// The BWPO A layer sends the AZERTY keycodes of the bwpo characters. With Shift,
-// the `,`, `"`, `.` and `'` keys send the AZERTY keycodes of `;`, `!`, `:` and
-// `?`, which bwpo puts on their shifted position.
-#define BFA_SHIFT_OVERRIDE(key, replacement) ko_make_with_layers(MOD_MASK_SHIFT, key, replacement, 1 << _BWPO_FOR_AZERTY)
+// The BWPO A layer sends the AZERTY keycodes of the bwpo characters. With
+// Shift, the `,`, `"`, `.` and `'` keys send the AZERTY keycodes of `;`,
+// `!`, `:` and `?`, which bwpo puts on their shifted position.
+#define BFA_SHIFT_OVERRIDE(key, replacement)              \
+    ko_make_with_layers(MOD_MASK_SHIFT, key, replacement, \
+                        1 << _BWPO_FOR_AZERTY)
 
-const key_override_t bfa_semicolon_override   = BFA_SHIFT_OVERRIDE(KC_M, KC_COMM);
-const key_override_t bfa_exclamation_override = BFA_SHIFT_OVERRIDE(KC_3, KC_SLSH);
-const key_override_t bfa_colon_override       = BFA_SHIFT_OVERRIDE(S(KC_COMM), KC_DOT);
-const key_override_t bfa_question_override    = BFA_SHIFT_OVERRIDE(KC_4, S(KC_M));
+const key_override_t bfa_semicolon_override =
+    BFA_SHIFT_OVERRIDE(KC_M, KC_COMM);
+const key_override_t bfa_exclamation_override =
+    BFA_SHIFT_OVERRIDE(KC_3, KC_SLSH);
+const key_override_t bfa_colon_override =
+    BFA_SHIFT_OVERRIDE(S(KC_COMM), KC_DOT);
+const key_override_t bfa_question_override =
+    BFA_SHIFT_OVERRIDE(KC_4, S(KC_M));
 
 const key_override_t *key_overrides[] = {
     &bfa_semicolon_override,
@@ -281,7 +287,8 @@ const key_override_t *key_overrides[] = {
 
 #define LAYER_BIT(layer) ((layer_state_t)1 << (layer))
 
-static layer_state_t apply_bwpo_layer(layer_state_t state, uint8_t layer, uint8_t bwpo_layer);
+static layer_state_t apply_bwpo_layer(layer_state_t state, uint8_t layer,
+                                      uint8_t bwpo_layer);
 #ifdef AUDIO_ENABLE
 static void play_layer_song(layer_state_t state);
 #endif
@@ -294,10 +301,13 @@ layer_state_t layer_state_set_user(layer_state_t state) {
     return state;
 }
 
-// On the bwpo base layer, a bwpo layer applies together with the layer that it
-// completes
-static layer_state_t apply_bwpo_layer(layer_state_t state, uint8_t layer, uint8_t bwpo_layer) {
-    if (get_highest_layer(default_layer_state) == _BWPO && layer_state_cmp(state, layer)) return state | LAYER_BIT(bwpo_layer);
+// On the bwpo base layer, a bwpo layer applies together with the layer that
+// it completes
+static layer_state_t apply_bwpo_layer(layer_state_t state, uint8_t layer,
+                                      uint8_t bwpo_layer) {
+    if (get_highest_layer(default_layer_state) == _BWPO &&
+        layer_state_cmp(state, layer))
+        return state | LAYER_BIT(bwpo_layer);
     return state & ~LAYER_BIT(bwpo_layer);
 }
 
@@ -306,7 +316,9 @@ static layer_state_t apply_bwpo_layer(layer_state_t state, uint8_t layer, uint8_
 // one-shot modifier, is activated or released
 
 #    define SYMBOL_LAYERS (LAYER_BIT(_Q_SYMB) | LAYER_BIT(_BFA_SYMB))
-#    define SIGNALED_LAYERS (LAYER_BIT(_NAVNUM) | LAYER_BIT(_FUNCTION) | LAYER_BIT(_ADJUST) | SYMBOL_LAYERS)
+#    define SIGNALED_LAYERS                                               \
+        (LAYER_BIT(_NAVNUM) | LAYER_BIT(_FUNCTION) | LAYER_BIT(_ADJUST) | \
+         SYMBOL_LAYERS)
 
 static float adjust_on_song[][2]        = SONG(S__NOTE(_C6));
 static float function_on_song[][2]      = SONG(S__NOTE(_G5));
@@ -316,8 +328,10 @@ static float layer_off_song[][2]        = SONG(S__NOTE(_C4));
 static float oneshot_mods_on_song[][2]  = SONG(S__NOTE(_A5), S__NOTE(_A5));
 static float oneshot_mods_off_song[][2] = SONG(S__NOTE(_A4));
 
-static bool layers_turned_on(layer_state_t before, layer_state_t after, layer_state_t layers);
-static bool layers_turned_off(layer_state_t before, layer_state_t after, layer_state_t layers);
+static bool layers_turned_on(layer_state_t before, layer_state_t after,
+                             layer_state_t layers);
+static bool layers_turned_off(layer_state_t before, layer_state_t after,
+                              layer_state_t layers);
 
 static void play_layer_song(layer_state_t state) {
     if (layers_turned_on(layer_state, state, LAYER_BIT(_ADJUST)))
@@ -339,11 +353,13 @@ void oneshot_mods_changed_user(uint8_t mods) {
         PLAY_SONG(oneshot_mods_off_song);
 }
 
-static bool layers_turned_on(layer_state_t before, layer_state_t after, layer_state_t layers) {
+static bool layers_turned_on(layer_state_t before, layer_state_t after,
+                             layer_state_t layers) {
     return (~before & after & layers) != 0;
 }
 
-static bool layers_turned_off(layer_state_t before, layer_state_t after, layer_state_t layers) {
+static bool layers_turned_off(layer_state_t before, layer_state_t after,
+                              layer_state_t layers) {
     return (before & ~after & layers) != 0;
 }
 #endif

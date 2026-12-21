@@ -12,8 +12,8 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-// Layer keys are the OSL and MO keys of the keymap. These functions handle them
-// in place of QMK, as readme.md describes.
+// Layer keys are the OSL and MO keys of the keymap. These functions handle
+// them in place of QMK, as readme.md describes.
 
 #pragma once
 

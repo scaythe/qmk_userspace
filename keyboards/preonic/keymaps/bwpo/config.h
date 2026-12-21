@@ -16,8 +16,8 @@
 
 #pragma once
 
-// Every key tapped while a one-shot modifier is held gets the modifier, even
-// when the one-shot modifier is released before the tapping term
+// Every key tapped while a one-shot modifier is held gets the modifier,
+// even when the one-shot modifier is released before the tapping term
 #define PERMISSIVE_HOLD
 
 // Delay in milliseconds after which a tapped one-shot key is released if no

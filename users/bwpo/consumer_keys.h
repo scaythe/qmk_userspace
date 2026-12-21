@@ -12,8 +12,8 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-// Consumer keys send a usage of the Consumer page, which does not depend on the
-// keyboard layout of the host. QMK has no keycode for these usages.
+// Consumer keys send a usage of the Consumer page, which does not depend on
+// the keyboard layout of the host. QMK has no keycode for these usages.
 
 #pragma once
 

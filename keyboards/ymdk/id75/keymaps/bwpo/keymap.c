@@ -16,8 +16,8 @@
 #include QMK_KEYBOARD_H
 #include "consumer_keys.h"
 
-// The EEPROM holds the number of the saved base layer, so a change in the order
-// of these layers can change the layer that the keyboard starts on
+// The EEPROM holds the number of the saved base layer, so a change in the
+// order of these layers can change the layer that the keyboard starts on
 enum id75_layers {
     _HOST,
     _BWPO,
@@ -261,15 +261,21 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 };
 // clang-format on
 
-// The BWPO A layer sends the AZERTY keycodes of the bwpo characters. With Shift,
-// the `,`, `"`, `.` and `'` keys send the AZERTY keycodes of `;`, `!`, `:` and
-// `?`, which bwpo puts on their shifted position.
-#define BFA_SHIFT_OVERRIDE(key, replacement) ko_make_with_layers(MOD_MASK_SHIFT, key, replacement, 1 << _BWPO_FOR_AZERTY)
+// The BWPO A layer sends the AZERTY keycodes of the bwpo characters. With
+// Shift, the `,`, `"`, `.` and `'` keys send the AZERTY keycodes of `;`,
+// `!`, `:` and `?`, which bwpo puts on their shifted position.
+#define BFA_SHIFT_OVERRIDE(key, replacement)              \
+    ko_make_with_layers(MOD_MASK_SHIFT, key, replacement, \
+                        1 << _BWPO_FOR_AZERTY)
 
-const key_override_t bfa_semicolon_override   = BFA_SHIFT_OVERRIDE(KC_M, KC_COMM);
-const key_override_t bfa_exclamation_override = BFA_SHIFT_OVERRIDE(KC_3, KC_SLSH);
-const key_override_t bfa_colon_override       = BFA_SHIFT_OVERRIDE(S(KC_COMM), KC_DOT);
-const key_override_t bfa_question_override    = BFA_SHIFT_OVERRIDE(KC_4, S(KC_M));
+const key_override_t bfa_semicolon_override =
+    BFA_SHIFT_OVERRIDE(KC_M, KC_COMM);
+const key_override_t bfa_exclamation_override =
+    BFA_SHIFT_OVERRIDE(KC_3, KC_SLSH);
+const key_override_t bfa_colon_override =
+    BFA_SHIFT_OVERRIDE(S(KC_COMM), KC_DOT);
+const key_override_t bfa_question_override =
+    BFA_SHIFT_OVERRIDE(KC_4, S(KC_M));
 
 const key_override_t *key_overrides[] = {
     &bfa_semicolon_override,
@@ -280,15 +286,19 @@ const key_override_t *key_overrides[] = {
 
 #define LAYER_BIT(layer) ((layer_state_t)1 << (layer))
 
-static layer_state_t apply_bwpo_layer(layer_state_t state, uint8_t layer, uint8_t bwpo_layer);
+static layer_state_t apply_bwpo_layer(layer_state_t state, uint8_t layer,
+                                      uint8_t bwpo_layer);
 
 layer_state_t layer_state_set_user(layer_state_t state) {
     return apply_bwpo_layer(state, _FUNCTION, _BWPO_FUNCTION);
 }
 
-// On the bwpo base layer, a bwpo layer applies together with the layer that it
-// completes
-static layer_state_t apply_bwpo_layer(layer_state_t state, uint8_t layer, uint8_t bwpo_layer) {
-    if (get_highest_layer(default_layer_state) == _BWPO && layer_state_cmp(state, layer)) return state | LAYER_BIT(bwpo_layer);
+// On the bwpo base layer, a bwpo layer applies together with the layer that
+// it completes
+static layer_state_t apply_bwpo_layer(layer_state_t state, uint8_t layer,
+                                      uint8_t bwpo_layer) {
+    if (get_highest_layer(default_layer_state) == _BWPO &&
+        layer_state_cmp(state, layer))
+        return state | LAYER_BIT(bwpo_layer);
     return state & ~LAYER_BIT(bwpo_layer);
 }
