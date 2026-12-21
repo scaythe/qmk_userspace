@@ -13,8 +13,8 @@
  */
 
 // One-shot modifier keys are the OSH_* keys of bwpo_keycodes.h. These
-// functions handle them without a timer to tell a tap from a hold, as
-// readme.md describes.
+// functions handle them without delaying any key to tell a tap from a hold,
+// as readme.md describes.
 
 #pragma once
 

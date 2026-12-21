@@ -27,6 +27,7 @@
 typedef struct {
     keypos_t position;
     uint8_t  layer;
+    uint16_t pressed_at;
     // A tap on a one-shot layer key leaves its layer pending, a tap on an
     // MO key does not
     bool taps_to_pending;
@@ -135,6 +136,7 @@ static void press_layer_key(uint16_t keycode, keypos_t position) {
     layer_key_t key   = {
         .position        = position,
         .layer           = layer,
+        .pressed_at      = timer_read(),
         .taps_to_pending = is_oneshot_layer_key(keycode),
         .cancels_on_tap  = is_pending_layer(layer),
     };
@@ -199,11 +201,12 @@ static layer_key_t *find_held_layer_key(keypos_t position) {
     return NULL;
 }
 
-// A tap is a press during which no other key was pressed, however long it
-// lasts. A tap on the key of a pending layer cancels that layer. A tap on a
-// key whose layer another held key applies does nothing.
+// A tap is a press shorter than TAPPING_TERM during which no other key was
+// pressed. A tap on the key of a pending layer cancels that layer. A tap on
+// a key whose layer another held key applies does nothing.
 static bool leaves_layer_pending(const layer_key_t *key) {
     return key->taps_to_pending && !key->other_key_pressed &&
+           timer_elapsed(key->pressed_at) < TAPPING_TERM &&
            !key->cancels_on_tap && !is_layer_held_by_another_key(key);
 }
 

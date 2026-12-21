@@ -52,6 +52,7 @@ typedef enum {
 
 typedef struct {
     oneshot_state_t state;
+    uint16_t        pressed_at;
     // Pressed while its modifier was waiting
     bool cancels_on_tap;
 #ifdef WAITING_MOD_TIMES_OUT
@@ -144,9 +145,10 @@ static bool process_oneshot_mod_key(uint16_t keycode, keyrecord_t *record) {
     return false;
 }
 
-// The modifier reaches the host on the press, without waiting to tell a tap
-// from a hold
+// The modifier is sent to the host on the press, without waiting to tell a
+// tap from a hold
 static void press_oneshot_key(oneshot_key_t *key, uint8_t mod) {
+    key->pressed_at     = timer_read();
     key->cancels_on_tap = key->state == WAITING;
     if (key->state == RELEASED) register_mods(mod);
     key->state = HELD_UNUSED;
@@ -163,10 +165,11 @@ static void release_oneshot_key(oneshot_key_t *key, uint8_t mod) {
         wait_with_mod(key);
 }
 
-// A tap is a press during which no other key was pressed, however long it
-// lasts
+// A tap is a press shorter than TAPPING_TERM during which no other key was
+// pressed. A longer press releases the modifier with the key.
 static bool is_tap(const oneshot_key_t *key) {
-    return key->state == HELD_UNUSED;
+    return key->state == HELD_UNUSED &&
+           timer_elapsed(key->pressed_at) < TAPPING_TERM;
 }
 
 // A regular modifier key does not use the waiting modifiers
