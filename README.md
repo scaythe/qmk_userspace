@@ -46,7 +46,8 @@ podman is missing:
   the `ghcr.io/qmk/qmk_cli` container image, and copies it to the root of the
   repository. It uses the `qmk_firmware` clone next to this repository, and
   clones it with its submodules if it is missing. It shows the commit of this
-  clone, and does not update it
+  clone, and does not update it. Before compiling, it removes the failure logs
+  of earlier compilations from the build folder of the clone
 - `mise run flash:id75` flashes the ID75 with the firmware of the latest GitHub
   release. With `--local`, it flashes the firmware compiled locally. The
   [readme of the ID75 keymap](keyboards/ymdk/id75/keymaps/bwpo/readme.md#flashing)

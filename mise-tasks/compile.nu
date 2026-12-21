@@ -9,6 +9,7 @@ def main [] {
   let qmk_firmware = $env.PWD | path dirname | path join "qmk_firmware"
   if not ($qmk_firmware | path exists) { clone-qmk-firmware $qmk_firmware }
   print-qmk-firmware-commit $qmk_firmware
+  remove-failure-logs $qmk_firmware
   compile $qmk_firmware
 }
 
@@ -19,6 +20,13 @@ def clone-qmk-firmware [path: string] {
 def print-qmk-firmware-commit [path: string] {
   let commit = ^git -C $path log -1 --format="%h %cs %s"
   print $"qmk_firmware: ($commit)"
+}
+
+# QMK reports the failures of the logs in the build folder whose names hold its
+# process id. In the container, this id is always the same, so the failure logs
+# of an earlier compilation would make this one fail.
+def remove-failure-logs [qmk_firmware: string] {
+  glob ($qmk_firmware | path join ".build" "failed.log.*") | each {|log| rm $log } | ignore
 }
 
 # The :z option relabels the mounted folders so that SELinux lets the container
