@@ -100,12 +100,10 @@ The Raise and Symbol keys are one-shot layer keys. The
 [readme of the bwpo userspace](../../../../../users/bwpo/readme.md#layer-keys)
 describes how they work.
 
-Shift and the RAlt keys are one-shot modifiers. A tap applies the modifier to
-the next key only, and holding the key applies it until its release. If you tap
-the key and press no other key, the modifier is released after the delay set by
-`ONESHOT_TIMEOUT` in `config.h`. The
+Shift, Ctrl, Alt and RAlt are one-shot modifiers. A tap applies the modifier to
+the next key, and holding the key applies it until its release. The
 [readme of the bwpo userspace](../../../../../users/bwpo/readme.md#one-shot-modifiers)
-describes how a tap on the key cancels the modifier while it is pending.
+describes how they work.
 
 The Shift keys turn Caps Lock on and off by sending the Caps Lock keycode, as
 the

@@ -12,13 +12,18 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-// Layer keys are the OSL and MO keys of the keymap. These functions handle
-// them in place of QMK, as readme.md describes.
+// Layer keys are the OSH_LAYER keys of bwpo_keycodes.h and the MO keys of
+// the keymap. These functions handle them in place of QMK, as readme.md
+// describes.
 
 #pragma once
 
-#include QMK_KEYBOARD_H
+#include "bwpo_keycodes.h"
 
 bool process_layer_keys(uint16_t keycode, keyrecord_t *record);
 void post_process_layer_keys(uint16_t keycode, keyrecord_t *record);
 void end_expired_pending_layer(void);
+
+// Called with a pending layer that ends after ONESHOT_TIMEOUT. By default,
+// it does nothing.
+void pending_layer_expired_keymap(uint8_t layer);

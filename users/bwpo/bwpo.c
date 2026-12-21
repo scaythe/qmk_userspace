@@ -24,18 +24,21 @@ __attribute__((weak)) bool process_record_keymap(uint16_t     keycode,
 }
 
 // The layer keys see every key, those of the keymap included, to tell a tap
-// from a hold.
+// from a hold. The one-shot modifiers see every key but the layer keys, to
+// know when a held or waiting modifier is used.
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     return process_layer_keys(keycode, record) &&
+           process_oneshot_mods(keycode, record) &&
            process_record_keymap(keycode, record) &&
-           process_consumer_keys(keycode, record) &&
-           process_oneshot_mods(keycode, record);
+           process_consumer_keys(keycode, record);
 }
 
 void post_process_record_user(uint16_t keycode, keyrecord_t *record) {
     post_process_layer_keys(keycode, record);
+    post_process_oneshot_mods(keycode, record);
 }
 
 void housekeeping_task_user(void) {
     end_expired_pending_layer();
+    end_expired_oneshot_mods();
 }

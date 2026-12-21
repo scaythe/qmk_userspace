@@ -39,7 +39,9 @@ bool process_consumer_keys(uint16_t keycode, keyrecord_t *record) {
             consumer_usages[keycode - CONSUMER_KEYCODES_START]);
     else
         host_consumer_send(NO_CONSUMER_USAGE);
-    return false;
+    // QMK has no action for these keycodes, so true only lets QMK
+    // post-process them like the other keys
+    return true;
 }
 
 static bool is_consumer_key(uint16_t keycode) {

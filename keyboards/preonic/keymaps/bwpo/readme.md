@@ -92,12 +92,10 @@ The Raise and Symbol keys are one-shot layer keys. The
 [readme of the bwpo userspace](../../../../users/bwpo/readme.md#layer-keys)
 describes how they work.
 
-Shift and the RAlt keys are one-shot modifiers. A tap applies the modifier to
-the next key only, and holding the key applies it until its release. If you tap
-the key and press no other key, the modifier is released after the delay set by
-`ONESHOT_TIMEOUT` in `config.h`. The
+Shift, Ctrl, Alt and RAlt are one-shot modifiers. A tap applies the modifier to
+the next key, and holding the key applies it until its release. The
 [readme of the bwpo userspace](../../../../users/bwpo/readme.md#one-shot-modifiers)
-describes how a tap on the key cancels the modifier while it is pending.
+describes how they work.
 
 The keymap has no Caps Lock key. The Shift keys turn Caps Lock on and off by
 sending the Caps Lock keycode, as the
@@ -107,6 +105,9 @@ describes. The host must not remap that keycode, as the xkb option
 
 ## Sounds
 
-The keyboard plays a short sound when a NavNum, Function, Adjust or symbol
-layer, or a one-shot modifier, is activated or released. The Audio key of the
-Adjust layer turns the audio on or off.
+The keyboard plays a note when a NavNum, Function, Adjust or symbol layer is
+activated, or when a one-shot modifier starts waiting, with a different note for
+each layer and each modifier. When a layer ends or a modifier stops waiting, the
+keyboard plays a low C. When a pending layer or a waiting modifier expires, it
+plays the note of that layer or modifier, then the same note an octave lower.
+The Audio key of the Adjust layer turns the audio on or off.

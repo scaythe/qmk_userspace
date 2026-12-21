@@ -17,17 +17,6 @@
 
 #pragma once
 
-#include QMK_KEYBOARD_H
-
-enum consumer_keycodes {
-    // First keycode of the consumer keys
-    CONSUMER_KEYCODES_START = SAFE_RANGE,
-    // AL Terminal Lock/Screensaver
-    LOCK_SCREEN = CONSUMER_KEYCODES_START,
-    // AC Select All
-    SELECT_ALL,
-    // First keycode after the consumer keys
-    CONSUMER_KEYCODES_END,
-};
+#include "bwpo_keycodes.h"
 
 bool process_consumer_keys(uint16_t keycode, keyrecord_t *record);

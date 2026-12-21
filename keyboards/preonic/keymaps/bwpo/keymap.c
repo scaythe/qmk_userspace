@@ -15,7 +15,9 @@
  */
 
 #include QMK_KEYBOARD_H
-#include "consumer_keys.h"
+#include "bwpo_keycodes.h"
+#include "layer_keys.h"
+#include "oneshot_mods.h"
 
 // The EEPROM holds the number of the saved base layer, so a change in the
 // order of these layers can change the layer that the keyboard starts on
@@ -34,13 +36,9 @@ enum preonic_layers {
 
 // A Raise key pressed again while NavNum is pending activates the Function
 // layer, and a third press returns to the base layer.
-#define RAISE OSL(_NAVNUM)
-#define FUNCTION OSL(_FUNCTION)
+#define RAISE OSH_LAYER(_NAVNUM)
+#define FUNCTION OSH_LAYER(_FUNCTION)
 #define ADJUST MO(_ADJUST)
-
-#define O_LSFT OSM(MOD_LSFT)
-#define O_RSFT OSM(MOD_RSFT)
-#define O_RALT OSM(MOD_RALT)
 
 #define HOST DF(_HOST)
 #define QWERTY DF(_QWERTY)
@@ -69,11 +67,11 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * `-----------------------------------------------------------------------------------'
  */
 [_HOST] = LAYOUT_preonic_grid( \
-  KC_ESC,  KC_1,    KC_2,    KC_3,  KC_4,   KC_5,   KC_6,   KC_7,   KC_8,    KC_9,    KC_0,    KC_F13,  \
-  KC_TAB,  KC_Q,    KC_W,    KC_E,  KC_R,   KC_T,   KC_Y,   KC_U,   KC_I,    KC_O,    KC_P,    KC_APP,  \
-  KC_BSPC, KC_A,    KC_S,    KC_D,  KC_F,   KC_G,   KC_H,   KC_J,   KC_K,    KC_L,    KC_SCLN, KC_DEL,  \
-  O_LSFT,  KC_Z,    KC_X,    KC_C,  KC_V,   KC_B,   KC_N,   KC_M,   KC_COMM, KC_DOT,  KC_SLSH, O_RSFT,  \
-  KC_LCTL, KC_LGUI, KC_LALT, RAISE, O_RALT, KC_SPC, KC_ENT, O_RALT, RAISE,   KC_LALT, KC_RGUI, KC_RCTL  \
+  KC_ESC,   KC_1,    KC_2,     KC_3,  KC_4,     KC_5,   KC_6,   KC_7,     KC_8,    KC_9,     KC_0,    KC_F13,   \
+  KC_TAB,   KC_Q,    KC_W,     KC_E,  KC_R,     KC_T,   KC_Y,   KC_U,     KC_I,    KC_O,     KC_P,    KC_APP,   \
+  KC_BSPC,  KC_A,    KC_S,     KC_D,  KC_F,     KC_G,   KC_H,   KC_J,     KC_K,    KC_L,     KC_SCLN, KC_DEL,   \
+  OSH_LSFT, KC_Z,    KC_X,     KC_C,  KC_V,     KC_B,   KC_N,   KC_M,     KC_COMM, KC_DOT,   KC_SLSH, OSH_RSFT, \
+  OSH_LCTL, KC_LGUI, OSH_LALT, RAISE, OSH_RALT, KC_SPC, KC_ENT, OSH_RALT, RAISE,   OSH_LALT, KC_RGUI, OSH_RCTL  \
 ),
 
 /* bwpo
@@ -102,11 +100,11 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * `-----------------------------------------------------------------------------------'
  */
 [_BWPO_FOR_AZERTY] = LAYOUT_preonic_grid( \
-  _______, S(KC_1), S(KC_2), S(KC_3), S(KC_4),        S(KC_5), S(KC_6), S(KC_7),        S(KC_8), S(KC_9), S(KC_0), _______, \
-  _______, KC_B,    KC_Z,    KC_P,    KC_O,           KC_W,    KC_SCLN, KC_V,           KC_D,    KC_L,    KC_J,    _______, \
-  _______, KC_Q,    KC_U,    KC_I,    KC_E,           KC_M,    KC_C,    KC_T,           KC_S,    KC_R,    KC_N,    _______, \
-  _______, KC_3,    KC_Y,    KC_X,    S(KC_COMM),     KC_K,    KC_4,    KC_A,           KC_G,    KC_H,    KC_F,    _______, \
-  _______, _______, _______, _______, OSL(_BFA_SYMB), _______, _______, OSL(_BFA_SYMB), _______, _______, _______, _______  \
+  _______, S(KC_1), S(KC_2), S(KC_3), S(KC_4),              S(KC_5), S(KC_6), S(KC_7),              S(KC_8), S(KC_9), S(KC_0), _______, \
+  _______, KC_B,    KC_Z,    KC_P,    KC_O,                 KC_W,    KC_SCLN, KC_V,                 KC_D,    KC_L,    KC_J,    _______, \
+  _______, KC_Q,    KC_U,    KC_I,    KC_E,                 KC_M,    KC_C,    KC_T,                 KC_S,    KC_R,    KC_N,    _______, \
+  _______, KC_3,    KC_Y,    KC_X,    S(KC_COMM),           KC_K,    KC_4,    KC_A,                 KC_G,    KC_H,    KC_F,    _______, \
+  _______, _______, _______, _______, OSH_LAYER(_BFA_SYMB), _______, _______, OSH_LAYER(_BFA_SYMB), _______, _______, _______, _______  \
 ),
 
 /* bwpo for azerty symbols
@@ -144,11 +142,11 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * `-----------------------------------------------------------------------------------'
  */
 [_QWERTY] = LAYOUT_preonic_grid( \
-  _______, _______, _______, _______, _______,      _______, _______, _______,      _______, _______, _______, KC_GRV,  \
-  _______, _______, _______, _______, _______,      _______, _______, _______,      _______, _______, _______, _______, \
-  _______, _______, _______, _______, _______,      _______, _______, _______,      _______, _______, _______, _______, \
-  _______, _______, _______, _______, _______,      _______, _______, _______,      _______, _______, _______, _______, \
-  _______, _______, _______, _______, OSL(_Q_SYMB), _______, _______, OSL(_Q_SYMB), _______, _______, _______, _______  \
+  _______, _______, _______, _______, _______,            _______, _______, _______,            _______, _______, _______, KC_GRV,  \
+  _______, _______, _______, _______, _______,            _______, _______, _______,            _______, _______, _______, _______, \
+  _______, _______, _______, _______, _______,            _______, _______, _______,            _______, _______, _______, _______, \
+  _______, _______, _______, _______, _______,            _______, _______, _______,            _______, _______, _______, _______, \
+  _______, _______, _______, _______, OSH_LAYER(_Q_SYMB), _______, _______, OSH_LAYER(_Q_SYMB), _______, _______, _______, _______  \
 ),
 
 /* qwerty symbols
@@ -312,26 +310,43 @@ static layer_state_t apply_bwpo_layer(layer_state_t state, uint8_t layer,
 }
 
 #ifdef AUDIO_ENABLE
-// Plays a short sound when a NavNum, Function, Adjust or symbol layer, or a
-// one-shot modifier, is activated or released
+// Plays a note when a NavNum, Function, Adjust or symbol layer is
+// activated, or when a one-shot modifier starts waiting, and a low note
+// when it ends. When a pending layer or a waiting modifier expires, its
+// note is followed by the same note an octave lower.
+//
+// The notes stay at or below C5. With the dac_basic driver, B5 froze the
+// keyboard after a few songs, while B4 played more than eighty times.
 
 #    define SYMBOL_LAYERS (LAYER_BIT(_Q_SYMB) | LAYER_BIT(_BFA_SYMB))
 #    define SIGNALED_LAYERS                                               \
         (LAYER_BIT(_NAVNUM) | LAYER_BIT(_FUNCTION) | LAYER_BIT(_ADJUST) | \
          SYMBOL_LAYERS)
 
-static float adjust_on_song[][2]        = SONG(S__NOTE(_C6));
-static float function_on_song[][2]      = SONG(S__NOTE(_G5));
-static float symbols_on_song[][2]       = SONG(S__NOTE(_E5));
-static float navnum_on_song[][2]        = SONG(S__NOTE(_C5));
-static float layer_off_song[][2]        = SONG(S__NOTE(_C4));
-static float oneshot_mods_on_song[][2]  = SONG(S__NOTE(_A5), S__NOTE(_A5));
-static float oneshot_mods_off_song[][2] = SONG(S__NOTE(_A4));
+static float navnum_on_song[][2]   = SONG(S__NOTE(_C4));
+static float shift_on_song[][2]    = SONG(S__NOTE(_D4));
+static float symbols_on_song[][2]  = SONG(S__NOTE(_E4));
+static float ctrl_on_song[][2]     = SONG(S__NOTE(_F4));
+static float function_on_song[][2] = SONG(S__NOTE(_G4));
+static float alt_on_song[][2]      = SONG(S__NOTE(_A4));
+static float ralt_on_song[][2]     = SONG(S__NOTE(_B4));
+static float adjust_on_song[][2]   = SONG(S__NOTE(_C5));
+static float off_song[][2]         = SONG(S__NOTE(_C3));
+
+static float navnum_expired_song[][2]   = SONG(S__NOTE(_C4), S__NOTE(_C3));
+static float shift_expired_song[][2]    = SONG(S__NOTE(_D4), S__NOTE(_D3));
+static float symbols_expired_song[][2]  = SONG(S__NOTE(_E4), S__NOTE(_E3));
+static float ctrl_expired_song[][2]     = SONG(S__NOTE(_F4), S__NOTE(_F3));
+static float function_expired_song[][2] = SONG(S__NOTE(_G4), S__NOTE(_G3));
+static float alt_expired_song[][2]      = SONG(S__NOTE(_A4), S__NOTE(_A3));
+static float ralt_expired_song[][2]     = SONG(S__NOTE(_B4), S__NOTE(_B3));
 
 static bool layers_turned_on(layer_state_t before, layer_state_t after,
                              layer_state_t layers);
 static bool layers_turned_off(layer_state_t before, layer_state_t after,
                               layer_state_t layers);
+static void play_mod_on_song(uint8_t mods);
+static void play_mod_expired_song(uint8_t mods);
 
 static void play_layer_song(layer_state_t state) {
     if (layers_turned_on(layer_state, state, LAYER_BIT(_ADJUST)))
@@ -343,14 +358,32 @@ static void play_layer_song(layer_state_t state) {
     else if (layers_turned_on(layer_state, state, SYMBOL_LAYERS))
         PLAY_SONG(symbols_on_song);
     else if (layers_turned_off(layer_state, state, SIGNALED_LAYERS))
-        PLAY_SONG(layer_off_song);
+        PLAY_SONG(off_song);
 }
 
-void oneshot_mods_changed_user(uint8_t mods) {
-    if (mods)
-        PLAY_SONG(oneshot_mods_on_song);
+void pending_layer_expired_keymap(uint8_t layer) {
+    if (layer == _NAVNUM)
+        PLAY_SONG(navnum_expired_song);
+    else if (layer == _FUNCTION)
+        PLAY_SONG(function_expired_song);
+    else if (LAYER_BIT(layer) & SYMBOL_LAYERS)
+        PLAY_SONG(symbols_expired_song);
+}
+
+// A modifier that starts waiting plays its note, and the end of a wait
+// plays the low note
+void oneshot_mods_changed_keymap(uint8_t waiting_mods) {
+    static uint8_t previous_waiting_mods = 0;
+    uint8_t        new_mods = waiting_mods & ~previous_waiting_mods;
+    previous_waiting_mods   = waiting_mods;
+    if (new_mods)
+        play_mod_on_song(new_mods);
     else
-        PLAY_SONG(oneshot_mods_off_song);
+        PLAY_SONG(off_song);
+}
+
+void oneshot_mods_expired_keymap(uint8_t expired_mods) {
+    play_mod_expired_song(expired_mods);
 }
 
 static bool layers_turned_on(layer_state_t before, layer_state_t after,
@@ -361,5 +394,29 @@ static bool layers_turned_on(layer_state_t before, layer_state_t after,
 static bool layers_turned_off(layer_state_t before, layer_state_t after,
                               layer_state_t layers) {
     return (before & ~after & layers) != 0;
+}
+
+// Plays the note of one of the modifiers, the first of Shift, Ctrl, Alt and
+// right Alt
+static void play_mod_on_song(uint8_t mods) {
+    if (mods & MOD_MASK_SHIFT)
+        PLAY_SONG(shift_on_song);
+    else if (mods & MOD_MASK_CTRL)
+        PLAY_SONG(ctrl_on_song);
+    else if (mods & MOD_BIT(KC_LALT))
+        PLAY_SONG(alt_on_song);
+    else if (mods & MOD_BIT(KC_RALT))
+        PLAY_SONG(ralt_on_song);
+}
+
+static void play_mod_expired_song(uint8_t mods) {
+    if (mods & MOD_MASK_SHIFT)
+        PLAY_SONG(shift_expired_song);
+    else if (mods & MOD_MASK_CTRL)
+        PLAY_SONG(ctrl_expired_song);
+    else if (mods & MOD_BIT(KC_LALT))
+        PLAY_SONG(alt_expired_song);
+    else if (mods & MOD_BIT(KC_RALT))
+        PLAY_SONG(ralt_expired_song);
 }
 #endif

@@ -14,7 +14,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 #include QMK_KEYBOARD_H
-#include "consumer_keys.h"
+#include "bwpo_keycodes.h"
 
 // The EEPROM holds the number of the saved base layer, so a change in the
 // order of these layers can change the layer that the keyboard starts on
@@ -33,13 +33,9 @@ enum id75_layers {
 
 // A Raise key pressed again while NavNum is pending activates the Function
 // layer, and a third press returns to the base layer.
-#define RAISE OSL(_NAVNUM)
-#define FUNCTION OSL(_FUNCTION)
+#define RAISE OSH_LAYER(_NAVNUM)
+#define FUNCTION OSH_LAYER(_FUNCTION)
 #define ADJUST MO(_ADJUST)
-
-#define O_LSFT OSM(MOD_LSFT)
-#define O_RSFT OSM(MOD_RSFT)
-#define O_RALT OSM(MOD_RALT)
 
 #define HOST DF(_HOST)
 #define QWERTY DF(_QWERTY)
@@ -68,11 +64,11 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * `--------------------------------------------------------------------------------------------------------'
  */
 [_HOST] = LAYOUT_ortho_5x15(
-  KC_ESC,  KC_1,    KC_2,    KC_3,  KC_4,   KC_5,   KC_PSCR, LOCK_SCREEN, KC_MPLY, KC_6,   KC_7,   KC_8,    KC_9,    KC_0,    KC_F13,
-  KC_TAB,  KC_Q,    KC_W,    KC_E,  KC_R,   KC_T,   KC_PGUP, KC_INS,      KC_HOME, KC_Y,   KC_U,   KC_I,    KC_O,    KC_P,    KC_APP,
-  KC_BSPC, KC_A,    KC_S,    KC_D,  KC_F,   KC_G,   KC_PGDN, KC_UP,       KC_END,  KC_H,   KC_J,   KC_K,    KC_L,    KC_SCLN, KC_DEL,
-  O_LSFT,  KC_Z,    KC_X,    KC_C,  KC_V,   KC_B,   KC_LEFT, KC_DOWN,     KC_RGHT, KC_N,   KC_M,   KC_COMM, KC_DOT,  KC_SLSH, O_RSFT,
-  KC_LCTL, KC_LGUI, KC_LALT, RAISE, O_RALT, KC_SPC, KC_ENT,  KC_CAPS,     KC_SPC,  KC_ENT, O_RALT, RAISE,   KC_LALT, KC_RGUI, KC_RCTL
+  KC_ESC,   KC_1,    KC_2,     KC_3,  KC_4,     KC_5,   KC_PSCR, LOCK_SCREEN, KC_MPLY, KC_6,   KC_7,     KC_8,    KC_9,     KC_0,    KC_F13,
+  KC_TAB,   KC_Q,    KC_W,     KC_E,  KC_R,     KC_T,   KC_PGUP, KC_INS,      KC_HOME, KC_Y,   KC_U,     KC_I,    KC_O,     KC_P,    KC_APP,
+  KC_BSPC,  KC_A,    KC_S,     KC_D,  KC_F,     KC_G,   KC_PGDN, KC_UP,       KC_END,  KC_H,   KC_J,     KC_K,    KC_L,     KC_SCLN, KC_DEL,
+  OSH_LSFT, KC_Z,    KC_X,     KC_C,  KC_V,     KC_B,   KC_LEFT, KC_DOWN,     KC_RGHT, KC_N,   KC_M,     KC_COMM, KC_DOT,   KC_SLSH, OSH_RSFT,
+  OSH_LCTL, KC_LGUI, OSH_LALT, RAISE, OSH_RALT, KC_SPC, KC_ENT,  KC_CAPS,     KC_SPC,  KC_ENT, OSH_RALT, RAISE,   OSH_LALT, KC_RGUI, OSH_RCTL
 ),
 
 /* bwpo
@@ -101,11 +97,11 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * `--------------------------------------------------------------------------------------------------------'
  */
 [_BWPO_FOR_AZERTY] = LAYOUT_ortho_5x15(
-  _______, S(KC_1), S(KC_2), S(KC_3), S(KC_4),        S(KC_5), _______, _______, _______, S(KC_6), S(KC_7),        S(KC_8), S(KC_9), S(KC_0), _______,
-  _______, KC_B,    KC_Z,    KC_P,    KC_O,           KC_W,    _______, _______, _______, KC_SCLN, KC_V,           KC_D,    KC_L,    KC_J,    _______,
-  _______, KC_Q,    KC_U,    KC_I,    KC_E,           KC_M,    _______, _______, _______, KC_C,    KC_T,           KC_S,    KC_R,    KC_N,    _______,
-  _______, KC_3,    KC_Y,    KC_X,    S(KC_COMM),     KC_K,    _______, _______, _______, KC_4,    KC_A,           KC_G,    KC_H,    KC_F,    _______,
-  _______, _______, _______, _______, OSL(_BFA_SYMB), _______, _______, _______, _______, _______, OSL(_BFA_SYMB), _______, _______, _______, _______
+  _______, S(KC_1), S(KC_2), S(KC_3), S(KC_4),              S(KC_5), _______, _______, _______, S(KC_6), S(KC_7),              S(KC_8), S(KC_9), S(KC_0), _______,
+  _______, KC_B,    KC_Z,    KC_P,    KC_O,                 KC_W,    _______, _______, _______, KC_SCLN, KC_V,                 KC_D,    KC_L,    KC_J,    _______,
+  _______, KC_Q,    KC_U,    KC_I,    KC_E,                 KC_M,    _______, _______, _______, KC_C,    KC_T,                 KC_S,    KC_R,    KC_N,    _______,
+  _______, KC_3,    KC_Y,    KC_X,    S(KC_COMM),           KC_K,    _______, _______, _______, KC_4,    KC_A,                 KC_G,    KC_H,    KC_F,    _______,
+  _______, _______, _______, _______, OSH_LAYER(_BFA_SYMB), _______, _______, _______, _______, _______, OSH_LAYER(_BFA_SYMB), _______, _______, _______, _______
 ),
 
 /* bwpo for azerty symbols
@@ -143,11 +139,11 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * `--------------------------------------------------------------------------------------------------------'
  */
 [_QWERTY] = LAYOUT_ortho_5x15(
-  _______, _______, _______, _______, _______,      _______, _______, _______, _______, _______, _______,      _______, _______, _______, KC_GRV,
-  _______, _______, _______, _______, _______,      _______, _______, _______, _______, _______, _______,      _______, _______, _______, _______,
-  _______, _______, _______, _______, _______,      _______, _______, _______, _______, _______, _______,      _______, _______, _______, _______,
-  _______, _______, _______, _______, _______,      _______, _______, _______, _______, _______, _______,      _______, _______, _______, _______,
-  _______, _______, _______, _______, OSL(_Q_SYMB), _______, _______, _______, _______, _______, OSL(_Q_SYMB), _______, _______, _______, _______
+  _______, _______, _______, _______, _______,            _______, _______, _______, _______, _______, _______,            _______, _______, _______, KC_GRV,
+  _______, _______, _______, _______, _______,            _______, _______, _______, _______, _______, _______,            _______, _______, _______, _______,
+  _______, _______, _______, _______, _______,            _______, _______, _______, _______, _______, _______,            _______, _______, _______, _______,
+  _______, _______, _______, _______, _______,            _______, _______, _______, _______, _______, _______,            _______, _______, _______, _______,
+  _______, _______, _______, _______, OSH_LAYER(_Q_SYMB), _______, _______, _______, _______, _______, OSH_LAYER(_Q_SYMB), _______, _______, _______, _______
 ),
 
 /* qwerty symbols
