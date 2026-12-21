@@ -13,7 +13,6 @@
  */
 
 #include "layer_keys.h"
-#include "latch_mods.h"
 
 // A latched layer ends after LATCH_TIMEOUT only when LATCH_TIMEOUT is
 // defined and positive
@@ -81,7 +80,8 @@ bool process_layer_keys(uint16_t keycode, keyrecord_t *record) {
 }
 
 // The latched layer applies to the key that QMK has just processed, and
-// ends after it, unless that key is a modifier
+// ends after it, unless that key is a modifier. QMK does not post-process
+// the latch modifier keys, whose processing returns false.
 void post_process_layer_keys(uint16_t keycode, keyrecord_t *record) {
     if (!record->event.pressed || is_layer_key(keycode) ||
         is_modifier_key(keycode))
@@ -113,8 +113,7 @@ static bool is_latch_layer_key(uint16_t keycode) {
 }
 
 static bool is_modifier_key(uint16_t keycode) {
-    return IS_MODIFIER_KEYCODE(keycode) || is_latch_mod_key(keycode) ||
-           IS_QK_LAYER_MOD(keycode);
+    return IS_MODIFIER_KEYCODE(keycode) || IS_QK_LAYER_MOD(keycode);
 }
 
 #ifdef LATCHED_LAYER_TIMES_OUT

@@ -20,7 +20,6 @@
 
 #include "bwpo_keycodes.h"
 
-bool is_latch_mod_key(uint16_t keycode);
 bool process_latch_mods(uint16_t keycode, keyrecord_t *record);
 void post_process_latch_mods(uint16_t keycode, keyrecord_t *record);
 void end_expired_latched_mods(void);

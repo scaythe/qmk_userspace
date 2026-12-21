@@ -60,6 +60,7 @@ static uint8_t notified_latched_mods = 0;
 #ifdef LATCHED_MOD_TIMES_OUT
 static bool is_expired(const latch_key_t *key);
 #endif
+static bool    is_latch_mod_key(uint16_t keycode);
 static bool    process_latch_mod_key(uint16_t keycode, keyrecord_t *record);
 static bool    is_ignored_key(uint16_t keycode);
 static void    use_latch_mods(void);
@@ -75,11 +76,6 @@ static void    toggle_caps_lock(uint8_t mod);
 static void    latch_mod(latch_key_t *key);
 static uint8_t get_mirror_mod(uint8_t mod);
 static uint8_t get_latched_mods(void);
-
-bool is_latch_mod_key(uint16_t keycode) {
-    return keycode >= LATCH_MOD_KEYCODES_START &&
-           keycode < LATCH_MOD_KEYCODES_END;
-}
 
 // The press of a key uses the held modifiers, and sends the latched
 // modifiers with it, unless it is a regular modifier key. The caller must
@@ -123,6 +119,11 @@ static bool is_expired(const latch_key_t *key) {
 
 __attribute__((weak)) void latched_mods_expired_keymap(
     uint8_t expired_mods) {}
+
+static bool is_latch_mod_key(uint16_t keycode) {
+    return keycode >= LATCH_MOD_KEYCODES_START &&
+           keycode < LATCH_MOD_KEYCODES_END;
+}
 
 // Like the process functions of QMK, it returns false, so that QMK does not
 // process the key.
