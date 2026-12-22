@@ -32,11 +32,17 @@ bool is_latching(const latching_t *latching) {
 
 void start_latch(latch_t *latch) {
     latch->latched        = true;
+    latch->used           = false;
     last_latch_started_at = timer_read();
+}
+
+void use_latch(latch_t *latch) {
+    latch->used = true;
 }
 
 void end_latch(latch_t *latch) {
     latch->latched = false;
+    latch->used    = false;
 }
 
 bool is_latch_expired(const latch_t *latch) {

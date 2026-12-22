@@ -58,6 +58,10 @@ press of the key as a press of its modifier, taps included. The keyboard sends a
 latched modifier again with the next action key, and ends the latch after that
 key. A click of the mouse does not get a latched modifier.
 
+When several keys have the same modifier, such as the two RAlt keys, the
+modifier applies until the last of the held ones is released. A tap on one of
+them latches nothing while another one is held.
+
 A keymap can define a `latched_mods_changed_keymap` function, which the
 userspace calls with the latched modifiers each time they change, and a
 `latched_mods_expired_keymap` function, which it calls when the latched

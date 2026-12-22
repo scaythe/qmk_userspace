@@ -20,7 +20,8 @@
 #include "bwpo_keycodes.h"
 
 bool process_latch_mods(uint16_t keycode, keyrecord_t *record);
-void post_process_latch_mods(uint16_t keycode, keyrecord_t *record);
+// Ends the latched modifiers that applied to an action key
+void end_used_latched_mods(void);
 void end_expired_latched_mods(void);
 
 // Cancels the latching of each held latch modifier key, so that its

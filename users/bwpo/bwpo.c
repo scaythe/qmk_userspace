@@ -37,12 +37,24 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     return continues;
 }
 
+static void end_used_latches(void);
+
+// The latches apply to the action key that QMK has just processed, and end
+// after it
 void post_process_record_user(uint16_t keycode, keyrecord_t *record) {
-    post_process_layer_keys(keycode, record);
-    post_process_latch_mods(keycode, record);
+    end_used_latches();
 }
 
+// QMK does not post-process a key that one of its process functions
+// handles, such as the trigger of a key override, so the latches that this
+// key used end here
 void housekeeping_task_user(void) {
+    end_used_latches();
     end_expired_latched_layers();
     end_expired_latched_mods();
+}
+
+static void end_used_latches(void) {
+    end_used_latched_layers();
+    end_used_latched_mods();
 }

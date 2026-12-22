@@ -42,7 +42,8 @@ static void    press_layer_key(uint16_t keycode, keypos_t position);
 static uint8_t get_key_layer(uint16_t keycode);
 static void    release_layer_key(keypos_t position);
 static bool    is_latched_layer(uint8_t layer);
-static void    cancel_layer_keys_latching(void);
+static void    use_layer_keys(void);
+static void    use_layer_key(layer_key_t *key);
 static void    remove_latched_layer_keys(void);
 static void    add_layer_key(layer_key_t key);
 static layer_key_t  *find_held_layer_key(keypos_t position);
@@ -61,10 +62,10 @@ bool process_layer_keys(uint16_t keycode, keyrecord_t *record) {
     return false;
 }
 
-// The latched layers apply to the action key that QMK has just processed,
-// and end after it
-void post_process_layer_keys(uint16_t keycode, keyrecord_t *record) {
-    if (!record->event.pressed || !is_action_key(keycode)) return;
+// An action key uses all the latched layers together
+void end_used_latched_layers(void) {
+    layer_key_t *key = find_latched_layer_key();
+    if (key == NULL || !key->latch.used) return;
     remove_latched_layer_keys();
     apply_layer_keys();
 }
@@ -86,8 +87,7 @@ static layer_key_t *find_latched_layer_key(void) {
 }
 
 static bool process_other_key(uint16_t keycode, keyrecord_t *record) {
-    if (record->event.pressed && is_action_key(keycode))
-        cancel_layer_keys_latching();
+    if (record->event.pressed && is_action_key(keycode)) use_layer_keys();
     return true;
 }
 
@@ -127,9 +127,16 @@ static bool is_latched_layer(uint8_t layer) {
     return false;
 }
 
-static void cancel_layer_keys_latching(void) {
+static void use_layer_keys(void) {
     for (uint8_t i = 0; i < layer_key_count; i++)
-        cancel_latching(&layer_keys[i].latching);
+        use_layer_key(&layer_keys[i]);
+}
+
+static void use_layer_key(layer_key_t *key) {
+    if (key->latch.latched)
+        use_latch(&key->latch);
+    else
+        cancel_latching(&key->latching);
 }
 
 static void remove_latched_layer_keys(void) {

@@ -21,7 +21,8 @@
 #include "bwpo_keycodes.h"
 
 bool process_layer_keys(uint16_t keycode, keyrecord_t *record);
-void post_process_layer_keys(uint16_t keycode, keyrecord_t *record);
+// Ends the latched layers that applied to an action key
+void end_used_latched_layers(void);
 void end_expired_latched_layers(void);
 
 // Called when the latched layers end after LATCH_TIMEOUT. By default, it

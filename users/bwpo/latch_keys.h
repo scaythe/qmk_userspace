@@ -29,6 +29,9 @@ typedef struct {
 
 typedef struct {
     bool latched;
+    // The layer or the modifier applies to an action key that QMK is
+    // processing or has processed
+    bool used;
 } latch_t;
 
 // Called on the press of the key. The caller ends the latch that the press
@@ -41,6 +44,8 @@ bool is_latching(const latching_t *latching);
 // Also restarts the delay of all the other latches, so that they all expire
 // together
 void start_latch(latch_t *latch);
+// Called on the press of an action key, while the latch is started
+void use_latch(latch_t *latch);
 void end_latch(latch_t *latch);
 // Always false when LATCH_TIMEOUT is not defined or not positive
 bool is_latch_expired(const latch_t *latch);
