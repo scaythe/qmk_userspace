@@ -15,7 +15,7 @@
 #include "tapping.h"
 
 void start_tapping(tapping_t *tapping) {
-    tapping->pressed_at = timer_read();
+    tapping->pressed_at = timer_read32();
     tapping->cancelled  = false;
 }
 
@@ -26,5 +26,5 @@ void cancel_tapping(tapping_t *tapping) {
 // A tap is a press shorter than TAPPING_TERM that nothing cancelled
 bool is_tap(const tapping_t *tapping) {
     return !tapping->cancelled &&
-           timer_elapsed(tapping->pressed_at) < TAPPING_TERM;
+           timer_elapsed32(tapping->pressed_at) < TAPPING_TERM;
 }

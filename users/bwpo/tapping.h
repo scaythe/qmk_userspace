@@ -19,7 +19,7 @@
 #include QMK_KEYBOARD_H
 
 typedef struct {
-    uint16_t pressed_at;
+    uint32_t pressed_at;
     bool     cancelled;
 } tapping_t;
 
