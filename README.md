@@ -13,11 +13,12 @@ compiles together with a separate clone of
 - [`keyboards/ymdk/id75/keymaps/bwpo`](keyboards/ymdk/id75/keymaps/bwpo/readme.md)
   holds the keymap of the ID75
 - [`users/bwpo`](users/bwpo/readme.md) holds the code shared by the keymaps
-  named `bwpo`
+  named `bwpo`, and its readme describes their layers
 - `tests/bwpo` holds the tests of this shared code, for the test framework of
   QMK
-- `xkb` holds the `bwpo(ortho)` keyboard layout for Linux hosts. The readmes of
-  the keymaps say where to install it
+- `xkb` holds the `bwpo(ortho)` keyboard layout for Linux hosts. The
+  [readme of the bwpo userspace](users/bwpo/readme.md#host-keyboard-layout) says
+  where to install it
 - `xorg` holds the X configuration of the bwpo keyboards. The comments of
   `50-bwpo-keyboards.conf` say where to install it
 - `udev` holds the udev rules that give access to the bootloader of the Preonic.

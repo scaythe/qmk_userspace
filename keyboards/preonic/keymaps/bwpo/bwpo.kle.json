@@ -89,7 +89,7 @@
         "Ctrl",
         "Sys",
         "Alt",
-        "&uArr;",
+        "NavNum",
         "AltGr",
         {
             "a": 4
@@ -100,7 +100,7 @@
         },
         "Enter",
         "AltGr",
-        "&uArr;",
+        "NavNum",
         "Alt",
         "Sys",
         "Ctrl"

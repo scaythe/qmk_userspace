@@ -17,6 +17,62 @@ them. Each keymap defines the keys of these layers in its own `keymap.c`.
 layer for a host that uses an AZERTY keyboard layout. With Shift, the
 punctuation keys of this layer send the shifted characters of the bwpo layout.
 
+## Host keyboard layout
+
+Each base layer sends the keys for a keyboard layout of the host:
+
+- Host sends each key as the key at the same position on a QWERTY keyboard, for
+  any keyboard layout of the host
+- BWPO is for a host that uses the `bwpo(ortho)` keyboard layout. It sends the
+  keys of Host, and adds keys to Function, as the [Layers](#layers) section
+  describes
+- BWPO A is for a host that uses a standard AZERTY keyboard layout. It sends the
+  keycodes that this keyboard layout turns into bwpo
+- QWERTY sends the keys of a standard QWERTY keyboard, for a host that uses a
+  QWERTY keyboard layout
+
+The Host, BWPO, BWPO A and QWERTY keys of the Adjust layer switch to their base
+layer until the keyboard restarts. The Save H, Save B, Save A and Save Q keys
+below them also save their base layer in the EEPROM, and the keyboard starts on
+the saved base layer. With an EEPROM that holds no saved base layer, it starts
+on Host. A flash keeps the saved base layer. The EEPROM identifies this layer by
+its position among the layers, so after a change in the order of the layers,
+press a Save key again.
+
+The `xkb` folder at the root of this repository contains the `bwpo(ortho)`
+keyboard layout. On Linux with Wayland, install the content of that folder in
+`~/.config/xkb` for your account, or in `/etc/xkb` for every account and the
+login screen. X does not read these folders.
+
+The Compose key sends Menu, which the `bwpo(ortho)` keyboard layout turns into
+Compose. With another keyboard layout, the xkb option `compose:menu` does the
+same.
+
+The Lock and Select All keys send keys of the Consumer page of the USB HID
+standard. The [Consumer keys](#consumer-keys) section describes them, and how to
+bind Lock to locking the session.
+
+## Layers
+
+- On the QWERTY and BWPO A layers, Symbol keys replace the RAlt keys of the
+  thumb row and activate a symbol layer. On the QWERTY layer, this symbol layer
+  holds the US keys that the grid lacks. On the BWPO A layer, it holds the AltGr
+  characters of bwpo
+- Raise activates the NavNum layer, modeled on that of Ergo-L. It holds the
+  navigation and editing keys under the left hand, and a numeric keypad under
+  the right hand. The numeric keypad gives digits only when Num Lock is on
+- Pressing a Raise key while NavNum is active switches to the Function layer,
+  which holds the function keys. On the BWPO layer, Function also holds the
+  accented letters and the editing shortcuts of `bwpo(ortho)`
+- Holding the top right key of Function activates the Adjust layer, which holds
+  the keys for the bootloader and the layers for the host keyboard layouts
+- A third press on a Raise key ends Function, so that the presses on Raise go
+  from the base layer to NavNum, then to Function, then back to the base layer
+
+The editing keys of NavNum are keys of the USB HID standard, which do not depend
+on the keyboard layout of the host. The editing shortcuts of the BWPO layer send
+Ctrl with the keys of the `bwpo(ortho)` keyboard layout.
+
 ## Latch keys
 
 The keys of the keymaps are of two kinds:
@@ -25,9 +81,10 @@ The keys of the keymaps are of two kinds:
   GUI, the latch modifier keys and the layer keys
 - Action keys are all the other keys
 
-The latch layer keys and the latch modifier keys follow the same rules, which
-delay no key. `tapping.c` tells a tap from a hold, and `latch_keys.c` keeps the
-latch that a tap starts:
+The Raise and Symbol keys are latch layer keys, and Shift, Ctrl, Alt and RAlt
+are latch modifier keys. They follow the same rules, which delay no key.
+`tapping.c` tells a tap from a hold, and `latch_keys.c` keeps the latch that a
+tap starts:
 
 - A latch key applies its layer or its modifier from its press to its release,
   like a regular key
@@ -84,7 +141,9 @@ modifiers end after `LATCH_TIMEOUT`.
 option `shift:both_capslock_cancel` does on the host. A Shift key pressed while
 the other Shift key is held turns Caps Lock on or off, and a Shift key pressed
 while Caps Lock is on turns it off. Such a press sends Caps Lock, and latches no
-Shift. The host reports the state of Caps Lock through the keyboard LEDs.
+Shift. The host reports the state of Caps Lock through the keyboard LEDs. Do not
+remap the Caps Lock keycode on the host, for example with the xkb option
+`compose:caps`, because the Shift keys would then no longer toggle Caps Lock.
 
 ## Consumer keys
 
