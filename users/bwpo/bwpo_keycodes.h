@@ -48,3 +48,18 @@ enum bwpo_keycodes {
 
 // The latch layer key of a layer
 #define LA_LAYER(layer) (LATCH_LAYER_KEYCODES_START + (layer))
+
+static inline bool is_latch_mod_key(uint16_t keycode) {
+    return keycode >= LATCH_MOD_KEYCODES_START &&
+           keycode < LATCH_MOD_KEYCODES_END;
+}
+
+static inline bool is_latch_layer_key(uint16_t keycode) {
+    return keycode >= LATCH_LAYER_KEYCODES_START &&
+           keycode < LATCH_LAYER_KEYCODES_END;
+}
+
+// The latch layer keys and the MO keys of the keymaps
+static inline bool is_layer_key(uint16_t keycode) {
+    return is_latch_layer_key(keycode) || IS_QK_MOMENTARY(keycode);
+}

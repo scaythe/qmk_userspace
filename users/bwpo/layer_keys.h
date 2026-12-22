@@ -22,8 +22,8 @@
 
 bool process_layer_keys(uint16_t keycode, keyrecord_t *record);
 void post_process_layer_keys(uint16_t keycode, keyrecord_t *record);
-void end_expired_latched_layer(void);
+void end_expired_latched_layers(void);
 
-// Called with a latched layer that ends after LATCH_TIMEOUT. By default,
-// it does nothing.
-void latched_layer_expired_keymap(uint8_t layer);
+// Called when the latched layers end after LATCH_TIMEOUT. By default, it
+// does nothing.
+void latched_layers_expired_keymap(void);

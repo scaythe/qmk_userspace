@@ -36,27 +36,25 @@ static uint8_t     layer_key_count = 0;
 // Layers that the layer keys turned on
 static layer_state_t applied_layers = 0;
 
-static bool          is_layer_key(uint16_t keycode);
-static bool          is_latch_layer_key(uint16_t keycode);
-static bool          is_modifier_key(uint16_t keycode);
-static layer_key_t  *find_latched_layer_key(void);
-static bool          process_other_key(keyrecord_t *record);
-static void          press_layer_key(uint16_t keycode, keypos_t position);
-static uint8_t       get_key_layer(uint16_t keycode);
-static void          release_layer_key(keypos_t position);
-static bool          is_latched_layer(uint8_t layer);
-static void          cancel_layer_keys_latching(void);
-static void          remove_latched_layer_key(void);
-static void          add_layer_key(layer_key_t key);
+static layer_key_t *find_latched_layer_key(void);
+static bool    process_other_key(uint16_t keycode, keyrecord_t *record);
+static void    press_layer_key(uint16_t keycode, keypos_t position);
+static uint8_t get_key_layer(uint16_t keycode);
+static void    release_layer_key(keypos_t position);
+static bool    is_latched_layer(uint8_t layer);
+static void    cancel_layer_keys_latching(void);
+static void    remove_latched_layer_keys(void);
+static void    add_layer_key(layer_key_t key);
 static layer_key_t  *find_held_layer_key(keypos_t position);
 static bool          latches_layer(const layer_key_t *key);
+static void          latch_layer(layer_key_t *key);
 static bool          is_layer_held_by_another_key(const layer_key_t *key);
 static void          remove_layer_key(const layer_key_t *key);
 static void          apply_layer_keys(void);
 static layer_state_t get_layer_keys_state(void);
 
 bool process_layer_keys(uint16_t keycode, keyrecord_t *record) {
-    if (!is_layer_key(keycode)) return process_other_key(record);
+    if (!is_layer_key(keycode)) return process_other_key(keycode, record);
     if (record->event.pressed)
         press_layer_key(keycode, record->event.key);
     else
@@ -64,40 +62,25 @@ bool process_layer_keys(uint16_t keycode, keyrecord_t *record) {
     return false;
 }
 
-// The latched layer applies to the key that QMK has just processed, and
-// ends after it, unless that key is a modifier. QMK does not post-process
-// the latch modifier keys, whose processing returns false.
+// The latched layers apply to the action key that QMK has just processed,
+// and end after it
 void post_process_layer_keys(uint16_t keycode, keyrecord_t *record) {
-    if (!record->event.pressed || is_layer_key(keycode) ||
-        is_modifier_key(keycode))
-        return;
-    remove_latched_layer_key();
+    if (!record->event.pressed || !is_action_key(keycode)) return;
+    remove_latched_layer_keys();
     apply_layer_keys();
 }
 
-void end_expired_latched_layer(void) {
+// The latched layers all expire together, since each latch of a layer
+// restarts the delay of the others
+void end_expired_latched_layers(void) {
     layer_key_t *key = find_latched_layer_key();
     if (key == NULL || !is_latch_expired(&key->latch)) return;
-    uint8_t layer = key->layer;
-    remove_layer_key(key);
+    remove_latched_layer_keys();
     apply_layer_keys();
-    latched_layer_expired_keymap(layer);
+    latched_layers_expired_keymap();
 }
 
-__attribute__((weak)) void latched_layer_expired_keymap(uint8_t layer) {}
-
-static bool is_layer_key(uint16_t keycode) {
-    return is_latch_layer_key(keycode) || IS_QK_MOMENTARY(keycode);
-}
-
-static bool is_latch_layer_key(uint16_t keycode) {
-    return keycode >= LATCH_LAYER_KEYCODES_START &&
-           keycode < LATCH_LAYER_KEYCODES_END;
-}
-
-static bool is_modifier_key(uint16_t keycode) {
-    return IS_MODIFIER_KEYCODE(keycode);
-}
+__attribute__((weak)) void latched_layers_expired_keymap(void) {}
 
 static layer_key_t *find_latched_layer_key(void) {
     for (uint8_t i = 0; i < layer_key_count; i++)
@@ -105,8 +88,9 @@ static layer_key_t *find_latched_layer_key(void) {
     return NULL;
 }
 
-static bool process_other_key(keyrecord_t *record) {
-    if (record->event.pressed) cancel_layer_keys_latching();
+static bool process_other_key(uint16_t keycode, keyrecord_t *record) {
+    if (record->event.pressed && is_action_key(keycode))
+        cancel_layer_keys_latching();
     return true;
 }
 
@@ -118,8 +102,7 @@ static void press_layer_key(uint16_t keycode, keypos_t position) {
         .can_latch = is_latch_layer_key(keycode),
     };
     start_latching(&key.latching, is_latched_layer(layer));
-    cancel_layer_keys_latching();
-    remove_latched_layer_key();
+    remove_latched_layer_keys();
     add_layer_key(key);
     apply_layer_keys();
 }
@@ -134,7 +117,7 @@ static void release_layer_key(keypos_t position) {
     layer_key_t *key = find_held_layer_key(position);
     if (key == NULL) return;
     if (latches_layer(key))
-        start_latch(&key->latch);
+        latch_layer(key);
     else
         remove_layer_key(key);
     apply_layer_keys();
@@ -152,7 +135,7 @@ static void cancel_layer_keys_latching(void) {
         cancel_latching(&layer_keys[i].latching);
 }
 
-static void remove_latched_layer_key(void) {
+static void remove_latched_layer_keys(void) {
     for (uint8_t i = layer_key_count; i > 0; i--)
         if (layer_keys[i - 1].latch.latched)
             remove_layer_key(&layer_keys[i - 1]);
@@ -177,6 +160,13 @@ static layer_key_t *find_held_layer_key(keypos_t position) {
 static bool latches_layer(const layer_key_t *key) {
     return key->can_latch && is_latching(&key->latching) &&
            !is_layer_held_by_another_key(key);
+}
+
+// Also restarts the delay of the other latched layers
+static void latch_layer(layer_key_t *key) {
+    start_latch(&key->latch);
+    for (uint8_t i = 0; i < layer_key_count; i++)
+        if (layer_keys[i].latch.latched) start_latch(&layer_keys[i].latch);
 }
 
 static bool is_layer_held_by_another_key(const layer_key_t *key) {

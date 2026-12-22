@@ -312,8 +312,8 @@ static layer_state_t apply_bwpo_layer(layer_state_t state, uint8_t layer,
 #ifdef AUDIO_ENABLE
 // Plays a note when a NavNum, Function, Adjust or symbol layer is
 // activated, or when a modifier is latched, and a low note when it ends.
-// When a latched layer or modifier expires, its
-// note is followed by the same note an octave lower.
+// When a latched modifier expires, its note is followed by the same note an
+// octave lower. When the latched layers expire, a C is followed by a low C.
 //
 // The notes stay at or below C5. With the dac_basic driver, B5 froze the
 // keyboard after a few songs, while B4 played more than eighty times.
@@ -333,13 +333,11 @@ static float ralt_on_song[][2]     = SONG(S__NOTE(_B4));
 static float adjust_on_song[][2]   = SONG(S__NOTE(_C5));
 static float off_song[][2]         = SONG(S__NOTE(_C3));
 
-static float navnum_expired_song[][2]   = SONG(S__NOTE(_C4), S__NOTE(_C3));
-static float shift_expired_song[][2]    = SONG(S__NOTE(_D4), S__NOTE(_D3));
-static float symbols_expired_song[][2]  = SONG(S__NOTE(_E4), S__NOTE(_E3));
-static float ctrl_expired_song[][2]     = SONG(S__NOTE(_F4), S__NOTE(_F3));
-static float function_expired_song[][2] = SONG(S__NOTE(_G4), S__NOTE(_G3));
-static float alt_expired_song[][2]      = SONG(S__NOTE(_A4), S__NOTE(_A3));
-static float ralt_expired_song[][2]     = SONG(S__NOTE(_B4), S__NOTE(_B3));
+static float layers_expired_song[][2] = SONG(S__NOTE(_C4), S__NOTE(_C3));
+static float shift_expired_song[][2]  = SONG(S__NOTE(_D4), S__NOTE(_D3));
+static float ctrl_expired_song[][2]   = SONG(S__NOTE(_F4), S__NOTE(_F3));
+static float alt_expired_song[][2]    = SONG(S__NOTE(_A4), S__NOTE(_A3));
+static float ralt_expired_song[][2]   = SONG(S__NOTE(_B4), S__NOTE(_B3));
 
 static bool layers_turned_on(layer_state_t before, layer_state_t after,
                              layer_state_t layers);
@@ -361,13 +359,8 @@ static void play_layer_song(layer_state_t state) {
         PLAY_SONG(off_song);
 }
 
-void latched_layer_expired_keymap(uint8_t layer) {
-    if (layer == _NAVNUM)
-        PLAY_SONG(navnum_expired_song);
-    else if (layer == _FUNCTION)
-        PLAY_SONG(function_expired_song);
-    else if (LAYER_BIT(layer) & SYMBOL_LAYERS)
-        PLAY_SONG(symbols_expired_song);
+void latched_layers_expired_keymap(void) {
+    PLAY_SONG(layers_expired_song);
 }
 
 // A modifier that is latched plays its note, and the end of a latch plays

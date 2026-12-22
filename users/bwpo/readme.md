@@ -9,23 +9,30 @@ Code shared by the bwpo keymaps. QMK builds it with every keymap named `bwpo`.
 
 ## Latch keys
 
+The keys of the keymaps are of two kinds:
+
+- Modifier keys change what the next keys do: the regular modifiers, such as
+  GUI, the latch modifier keys and the layer keys
+- Action keys are all the other keys
+
 The latch layer keys and the latch modifier keys follow the same rules, which
 delay no key. `tapping.c` tells a tap from a hold, and `latch_keys.c` keeps the
 latch that a tap starts:
 
 - A latch key applies its layer or its modifier from its press to its release,
   like a regular key
-- A press of the key during which another key is pressed, or that lasts longer
-  than `TAPPING_TERM`, is a hold. A shorter press during which no other key is
-  pressed is a tap
+- A press of the key is a tap when it is shorter than `TAPPING_TERM` and no
+  action key is pressed during it
 - A tap also latches the layer or the modifier of the key, as the latch actions
-  of xkb do on the host: the layer or the modifier then applies to the next key
-  only
+  of xkb do on the host: the layer or the modifier then applies to the next
+  action key only, and ends after it
+- Several latch keys tapped together, or held one after the other and released
+  before `TAPPING_TERM`, all latch their layer or their modifier
 - A second press on a key ends the latch of its layer or its modifier, and
   cannot start a new latch
 - If the `config.h` of the keymap sets `LATCH_TIMEOUT` to a positive value, a
-  latch ends after this delay when no other key is pressed. Otherwise, it lasts
-  until the next key ends it
+  latch ends after this delay when no action key is pressed. Otherwise, it lasts
+  until the next action key ends it
 
 ## Layer keys
 
@@ -35,23 +42,23 @@ MO keys, whose tap latches nothing:
 
 - When several layer keys are held or latched, their layers apply together, and
   the one that comes last in the keymap takes precedence, as in QMK
-- A layer key pressed while a layer is latched ends that layer, then has its
+- A layer key pressed while layers are latched ends these layers, then has its
   usual effect
-- A modifier key, regular or latch, leaves a latched layer latched
+- The latched layers end together after `LATCH_TIMEOUT`, since each latch of a
+  layer restarts the delay of the other latched layers
 - A tap on a latch layer key does nothing when a held key already applies its
   layer
 
-A keymap can define a `latched_layer_expired_keymap` function. The userspace
-calls it with a latched layer that ends after `LATCH_TIMEOUT`.
+A keymap can define a `latched_layers_expired_keymap` function. The userspace
+calls it when the latched layers end after `LATCH_TIMEOUT`.
 
 ## Latch modifiers
 
 `latch_mods.c` handles the latch modifier keys of the keymaps, the `LA_*` keys
 of `bwpo_keycodes.h`, in place of the OSM keys of QMK. The host receives each
 press of the key as a press of its modifier, taps included. The keyboard sends a
-latched modifier again with the next key that is neither a modifier nor a layer
-key, and ends the latch after that key. A click of the mouse does not get a
-latched modifier.
+latched modifier again with the next action key, and ends the latch after that
+key. A click of the mouse does not get a latched modifier.
 
 A keymap can define a `latched_mods_changed_keymap` function, which the
 userspace calls with the latched modifiers each time they change, and a

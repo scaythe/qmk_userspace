@@ -46,9 +46,7 @@ static latch_mod_key_t mod_keys[MOD_KEY_COUNT];
 
 static uint8_t notified_latched_mods = 0;
 
-static bool    is_latch_mod_key(uint16_t keycode);
 static bool    process_latch_mod_key(uint16_t keycode, keyrecord_t *record);
-static bool    is_ignored_key(uint16_t keycode);
 static void    use_latch_mods(void);
 static void    end_latched_mods(void);
 static void    notify_latched_mods(void);
@@ -58,20 +56,19 @@ static void    use_mod_key(latch_mod_key_t *key, uint8_t mod);
 static void    end_latched_mod(latch_mod_key_t *key, uint8_t mod);
 static uint8_t get_latched_mods(void);
 
-// The press of a key uses the held modifiers, and sends the latched
-// modifiers with it, unless it is a regular modifier key. The caller must
-// not pass the keys that must not use them, such as the layer keys.
+// The press of an action key cancels the latching of the held modifiers,
+// and sends the latched modifiers with it
 bool process_latch_mods(uint16_t keycode, keyrecord_t *record) {
     if (is_latch_mod_key(keycode))
         return process_latch_mod_key(keycode, record);
-    if (record->event.pressed && !is_ignored_key(keycode)) use_latch_mods();
+    if (record->event.pressed && is_action_key(keycode)) use_latch_mods();
     return true;
 }
 
-// The latched modifiers apply to the key that QMK has just processed, and
-// end after it, unless that key is a regular modifier key
+// The latched modifiers apply to the action key that QMK has just
+// processed, and end after it
 void post_process_latch_mods(uint16_t keycode, keyrecord_t *record) {
-    if (!record->event.pressed || is_ignored_key(keycode)) return;
+    if (!record->event.pressed || !is_action_key(keycode)) return;
     end_latched_mods();
 }
 
@@ -98,11 +95,6 @@ __attribute__((weak)) void latched_mods_changed_keymap(
 __attribute__((weak)) void latched_mods_expired_keymap(
     uint8_t expired_mods) {}
 
-static bool is_latch_mod_key(uint16_t keycode) {
-    return keycode >= LATCH_MOD_KEYCODES_START &&
-           keycode < LATCH_MOD_KEYCODES_END;
-}
-
 // Like the process functions of QMK, it returns false, so that QMK does not
 // process the key.
 static bool process_latch_mod_key(uint16_t keycode, keyrecord_t *record) {
@@ -113,11 +105,6 @@ static bool process_latch_mod_key(uint16_t keycode, keyrecord_t *record) {
         release_mod_key(&mod_keys[index], key_mods[index]);
     notify_latched_mods();
     return false;
-}
-
-// A regular modifier key does not use the latch modifiers
-static bool is_ignored_key(uint16_t keycode) {
-    return IS_MODIFIER_KEYCODE(keycode);
 }
 
 static void use_latch_mods(void) {

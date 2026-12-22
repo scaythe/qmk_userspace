@@ -18,6 +18,7 @@
 
 #pragma once
 
+#include "bwpo_keycodes.h"
 #include "tapping.h"
 
 typedef struct {
@@ -42,3 +43,8 @@ void start_latch(latch_t *latch);
 void end_latch(latch_t *latch);
 // Always false when LATCH_TIMEOUT is not defined or not positive
 bool is_latch_expired(const latch_t *latch);
+
+// Modifier keys change what the next keys do: the regular modifiers, the
+// latch modifier keys and the layer keys. All the other keys are action
+// keys.
+bool is_action_key(uint16_t keycode);

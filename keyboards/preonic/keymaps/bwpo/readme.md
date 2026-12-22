@@ -104,6 +104,6 @@ describes. The host must not remap that keycode, as the xkb option
 The keyboard plays a note when a NavNum, Function, Adjust or symbol layer is
 activated, or when a modifier is latched, with a different note for each layer
 and each modifier. When a layer or a latched modifier ends, the keyboard plays a
-low C. When a latched layer or modifier expires, it plays the note of that layer
-or modifier, then the same note an octave lower. The Audio key of the Adjust
-layer turns the audio on or off.
+low C. When a latched modifier expires, it plays the note of that modifier, then
+the same note an octave lower. When the latched layers expire, it plays a C,
+then a low C. The Audio key of the Adjust layer turns the audio on or off.

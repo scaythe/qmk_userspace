@@ -43,6 +43,6 @@ void post_process_record_user(uint16_t keycode, keyrecord_t *record) {
 }
 
 void housekeeping_task_user(void) {
-    end_expired_latched_layer();
+    end_expired_latched_layers();
     end_expired_latched_mods();
 }
