@@ -15,6 +15,7 @@
                 "command": "clang-format --assume-filename={{file_path}}",
                 "exts": [
                     "c",
+                    "cpp",
                     "h"
                 ],
                 "cacheKeyFiles": [

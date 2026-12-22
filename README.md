@@ -14,6 +14,8 @@ compiles together with a separate clone of
   holds the keymap of the ID75
 - [`users/bwpo`](users/bwpo/readme.md) holds the code shared by the keymaps
   named `bwpo`
+- `tests/bwpo` holds the tests of this shared code, for the test framework of
+  QMK
 - `xkb` holds the `bwpo(ortho)` keyboard layout for Linux hosts. The readmes of
   the keymaps say where to install it
 - `xorg` holds the X configuration of the bwpo keyboards. The comments of
@@ -56,12 +58,14 @@ podman is missing:
   GitHub release. With `--local`, it flashes the firmware compiled locally. The
   [readme of the Preonic keymap](keyboards/preonic/keymaps/bwpo/readme.md#flashing)
   describes this task
+- `mise run test` runs the tests of `tests/bwpo` in the same container image,
+  with the same `qmk_firmware` clone as `mise run compile`
 - `mise run lint` checks the syntax of the Nushell scripts of the tasks and of
   their modules
 
 ## Formatting
 
-`dprint fmt` formats the C files with clang-format, according to
+`dprint fmt` formats the C and C++ files with clang-format, according to
 `.clang-format`, and the JSON, Markdown, TOML and YAML files with its own
 plugins. mise installs dprint and clang-format from the `[tools]` section of
 `mise.toml`. In the keymaps, `// clang-format off` and `// clang-format on`
