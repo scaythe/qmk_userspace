@@ -312,8 +312,7 @@ static layer_state_t apply_bwpo_layer(layer_state_t state, uint8_t layer,
 #ifdef AUDIO_ENABLE
 // Plays a note when a NavNum, Function, Adjust or symbol layer is
 // activated, or when a modifier is latched, and a low note when it ends.
-// When a latched modifier expires, its note is followed by the same note an
-// octave lower. When the latched layers expire, a C is followed by a low C.
+// When the latches expire, a C is followed by a low C.
 //
 // The notes stay at or below C5. With the dac_basic driver, B5 froze the
 // keyboard after a few songs, while B4 played more than eighty times.
@@ -333,18 +332,13 @@ static float ralt_on_song[][2]     = SONG(S__NOTE(_B4));
 static float adjust_on_song[][2]   = SONG(S__NOTE(_C5));
 static float off_song[][2]         = SONG(S__NOTE(_C3));
 
-static float layers_expired_song[][2] = SONG(S__NOTE(_C4), S__NOTE(_C3));
-static float shift_expired_song[][2]  = SONG(S__NOTE(_D4), S__NOTE(_D3));
-static float ctrl_expired_song[][2]   = SONG(S__NOTE(_F4), S__NOTE(_F3));
-static float alt_expired_song[][2]    = SONG(S__NOTE(_A4), S__NOTE(_A3));
-static float ralt_expired_song[][2]   = SONG(S__NOTE(_B4), S__NOTE(_B3));
+static float latches_expired_song[][2] = SONG(S__NOTE(_C4), S__NOTE(_C3));
 
 static bool layers_turned_on(layer_state_t before, layer_state_t after,
                              layer_state_t layers);
 static bool layers_turned_off(layer_state_t before, layer_state_t after,
                               layer_state_t layers);
 static void play_mod_on_song(uint8_t mods);
-static void play_mod_expired_song(uint8_t mods);
 
 static void play_layer_song(layer_state_t state) {
     if (layers_turned_on(layer_state, state, LAYER_BIT(_ADJUST)))
@@ -359,8 +353,10 @@ static void play_layer_song(layer_state_t state) {
         PLAY_SONG(off_song);
 }
 
+// All the latches expire together, so the layers and the modifiers play
+// the same song
 void latched_layers_expired_keymap(void) {
-    PLAY_SONG(layers_expired_song);
+    PLAY_SONG(latches_expired_song);
 }
 
 // A modifier that is latched plays its note, and the end of a latch plays
@@ -375,8 +371,8 @@ void latched_mods_changed_keymap(uint8_t latched_mods) {
         PLAY_SONG(off_song);
 }
 
-void latched_mods_expired_keymap(uint8_t expired_mods) {
-    play_mod_expired_song(expired_mods);
+void latched_mods_expired_keymap(void) {
+    PLAY_SONG(latches_expired_song);
 }
 
 static bool layers_turned_on(layer_state_t before, layer_state_t after,
@@ -400,16 +396,5 @@ static void play_mod_on_song(uint8_t mods) {
         PLAY_SONG(alt_on_song);
     else if (mods & MOD_BIT(KC_RALT))
         PLAY_SONG(ralt_on_song);
-}
-
-static void play_mod_expired_song(uint8_t mods) {
-    if (mods & MOD_MASK_SHIFT)
-        PLAY_SONG(shift_expired_song);
-    else if (mods & MOD_MASK_CTRL)
-        PLAY_SONG(ctrl_expired_song);
-    else if (mods & MOD_BIT(KC_LALT))
-        PLAY_SONG(alt_expired_song);
-    else if (mods & MOD_BIT(KC_RALT))
-        PLAY_SONG(ralt_expired_song);
 }
 #endif

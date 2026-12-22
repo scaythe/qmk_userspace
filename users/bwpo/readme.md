@@ -30,9 +30,9 @@ latch that a tap starts:
   before `TAPPING_TERM`, all latch their layer or their modifier
 - A second press on a key ends the latch of its layer or its modifier, and
   cannot start a new latch
-- If the `config.h` of the keymap sets `LATCH_TIMEOUT` to a positive value, a
-  latch ends after this delay when no action key is pressed. Otherwise, it lasts
-  until the next action key ends it
+- If the `config.h` of the keymap sets `LATCH_TIMEOUT` to a positive value, the
+  latches end together when no action key is pressed during this delay after the
+  last latch. Otherwise, they last until the next action key ends them
 
 ## Layer keys
 
@@ -44,8 +44,6 @@ MO keys, whose tap latches nothing:
   the one that comes last in the keymap takes precedence, as in QMK
 - A layer key pressed while layers are latched ends these layers, then has its
   usual effect
-- The latched layers end together after `LATCH_TIMEOUT`, since each latch of a
-  layer restarts the delay of the other latched layers
 - A tap on a latch layer key does nothing when a held key already applies its
   layer
 
@@ -62,8 +60,8 @@ key. A click of the mouse does not get a latched modifier.
 
 A keymap can define a `latched_mods_changed_keymap` function, which the
 userspace calls with the latched modifiers each time they change, and a
-`latched_mods_expired_keymap` function, which it calls with the modifiers that
-end after `LATCH_TIMEOUT`.
+`latched_mods_expired_keymap` function, which it calls when the latched
+modifiers end after `LATCH_TIMEOUT`.
 
 ## Caps Lock
 

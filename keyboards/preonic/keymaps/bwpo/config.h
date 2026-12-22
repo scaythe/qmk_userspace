@@ -16,9 +16,9 @@
 
 #pragma once
 
-// Delay in milliseconds after which a latched layer or modifier ends if no
-// other key is pressed
-#define LATCH_TIMEOUT 5000
+// Delay in milliseconds after the last latch, after which all the latches
+// end if no action key is pressed
+#define LATCH_TIMEOUT 3000
 
 #ifdef AUDIO_ENABLE
 #    define STARTUP_SONG SONG(PREONIC_SOUND)

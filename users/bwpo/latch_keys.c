@@ -14,6 +14,8 @@
 
 #include "latch_keys.h"
 
+static uint16_t last_latch_started_at;
+
 void start_latching(latching_t *latching, bool ends_latch) {
     start_tapping(&latching->tapping);
     latching->ended_latch = ends_latch;
@@ -29,8 +31,8 @@ bool is_latching(const latching_t *latching) {
 }
 
 void start_latch(latch_t *latch) {
-    latch->latched       = true;
-    latch->latched_since = timer_read();
+    latch->latched        = true;
+    last_latch_started_at = timer_read();
 }
 
 void end_latch(latch_t *latch) {
@@ -40,7 +42,7 @@ void end_latch(latch_t *latch) {
 bool is_latch_expired(const latch_t *latch) {
 #if defined(LATCH_TIMEOUT) && LATCH_TIMEOUT > 0
     return latch->latched &&
-           timer_elapsed(latch->latched_since) >= LATCH_TIMEOUT;
+           timer_elapsed(last_latch_started_at) >= LATCH_TIMEOUT;
 #else
     return false;
 #endif

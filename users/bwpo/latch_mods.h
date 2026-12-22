@@ -31,6 +31,6 @@ void cancel_held_latch_mods_latching(void);
 // does nothing.
 void latched_mods_changed_keymap(uint8_t latched_mods);
 
-// Called with the latched modifiers that end after LATCH_TIMEOUT, after
+// Called when the latched modifiers end after LATCH_TIMEOUT, after
 // latched_mods_changed_keymap. By default, it does nothing.
-void latched_mods_expired_keymap(uint8_t expired_mods);
+void latched_mods_expired_keymap(void);

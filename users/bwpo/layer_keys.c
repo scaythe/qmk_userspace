@@ -47,7 +47,6 @@ static void    remove_latched_layer_keys(void);
 static void    add_layer_key(layer_key_t key);
 static layer_key_t  *find_held_layer_key(keypos_t position);
 static bool          latches_layer(const layer_key_t *key);
-static void          latch_layer(layer_key_t *key);
 static bool          is_layer_held_by_another_key(const layer_key_t *key);
 static void          remove_layer_key(const layer_key_t *key);
 static void          apply_layer_keys(void);
@@ -70,8 +69,6 @@ void post_process_layer_keys(uint16_t keycode, keyrecord_t *record) {
     apply_layer_keys();
 }
 
-// The latched layers all expire together, since each latch of a layer
-// restarts the delay of the others
 void end_expired_latched_layers(void) {
     layer_key_t *key = find_latched_layer_key();
     if (key == NULL || !is_latch_expired(&key->latch)) return;
@@ -117,7 +114,7 @@ static void release_layer_key(keypos_t position) {
     layer_key_t *key = find_held_layer_key(position);
     if (key == NULL) return;
     if (latches_layer(key))
-        latch_layer(key);
+        start_latch(&key->latch);
     else
         remove_layer_key(key);
     apply_layer_keys();
@@ -160,13 +157,6 @@ static layer_key_t *find_held_layer_key(keypos_t position) {
 static bool latches_layer(const layer_key_t *key) {
     return key->can_latch && is_latching(&key->latching) &&
            !is_layer_held_by_another_key(key);
-}
-
-// Also restarts the delay of the other latched layers
-static void latch_layer(layer_key_t *key) {
-    start_latch(&key->latch);
-    for (uint8_t i = 0; i < layer_key_count; i++)
-        if (layer_keys[i].latch.latched) start_latch(&layer_keys[i].latch);
 }
 
 static bool is_layer_held_by_another_key(const layer_key_t *key) {

@@ -28,8 +28,7 @@ typedef struct {
 } latching_t;
 
 typedef struct {
-    bool     latched;
-    uint16_t latched_since;
+    bool latched;
 } latch_t;
 
 // Called on the press of the key. The caller ends the latch that the press
@@ -39,6 +38,8 @@ void cancel_latching(latching_t *latching);
 // Whether the release of the press starts a latch
 bool is_latching(const latching_t *latching);
 
+// Also restarts the delay of all the other latches, so that they all expire
+// together
 void start_latch(latch_t *latch);
 void end_latch(latch_t *latch);
 // Always false when LATCH_TIMEOUT is not defined or not positive

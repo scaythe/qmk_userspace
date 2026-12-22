@@ -46,6 +46,7 @@ static latch_mod_key_t mod_keys[MOD_KEY_COUNT];
 
 static uint8_t notified_latched_mods = 0;
 
+static bool    are_latched_mods_expired(void);
 static bool    process_latch_mod_key(uint16_t keycode, keyrecord_t *record);
 static void    use_latch_mods(void);
 static void    end_latched_mods(void);
@@ -73,15 +74,11 @@ void post_process_latch_mods(uint16_t keycode, keyrecord_t *record) {
 }
 
 void end_expired_latched_mods(void) {
-    uint8_t expired_mods = 0;
+    if (!are_latched_mods_expired()) return;
     for (uint8_t i = 0; i < MOD_KEY_COUNT; i++)
-        if (is_latch_expired(&mod_keys[i].latch))
-            expired_mods |= key_mods[i];
-    if (expired_mods == 0) return;
-    for (uint8_t i = 0; i < MOD_KEY_COUNT; i++)
-        if (expired_mods & key_mods[i]) end_latch(&mod_keys[i].latch);
+        end_latch(&mod_keys[i].latch);
     notify_latched_mods();
-    latched_mods_expired_keymap(expired_mods);
+    latched_mods_expired_keymap();
 }
 
 void cancel_held_latch_mods_latching(void) {
@@ -92,8 +89,14 @@ void cancel_held_latch_mods_latching(void) {
 __attribute__((weak)) void latched_mods_changed_keymap(
     uint8_t latched_mods) {}
 
-__attribute__((weak)) void latched_mods_expired_keymap(
-    uint8_t expired_mods) {}
+// The latched modifiers all expire together
+static bool are_latched_mods_expired(void) {
+    for (uint8_t i = 0; i < MOD_KEY_COUNT; i++)
+        if (is_latch_expired(&mod_keys[i].latch)) return true;
+    return false;
+}
+
+__attribute__((weak)) void latched_mods_expired_keymap(void) {}
 
 // Like the process functions of QMK, it returns false, so that QMK does not
 // process the key.
