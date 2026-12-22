@@ -56,8 +56,9 @@ The Host, BWPO, BWPO A and QWERTY keys of the Adjust layer switch to their base
 layer until the ID75 restarts. The Save H, Save B, Save A and Save Q keys below
 them also save their base layer in the EEPROM, and the ID75 starts on the saved
 base layer. With an EEPROM that holds no saved base layer, it starts on Host. A
-flash keeps the saved base layer. The EEPROM holds the number of this layer, so
-after a change in the order of the layers, press a Save key again.
+flash keeps the saved base layer. The EEPROM identifies this layer by its
+position among the layers, so after a change in the order of the layers, press a
+Save key again.
 
 The `xkb` folder at the root of this repository contains the `bwpo(ortho)`
 keyboard layout. On Linux with Wayland, install the content of that folder in

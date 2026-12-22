@@ -19,8 +19,9 @@
 #include "layer_keys.h"
 #include "latch_mods.h"
 
-// The EEPROM holds the number of the saved base layer, so a change in the
-// order of these layers can change the layer that the keyboard starts on
+// QMK saves the base layer in the EEPROM as its bit in an 8-bit mask, so
+// the base layers must be among the first eight layers. A change in the
+// order of these layers can change the layer that the keyboard starts on.
 enum preonic_layers {
     _HOST,
     _BWPO,
