@@ -19,7 +19,7 @@
 #include "test_common.hpp"
 
 extern "C" {
-#include "bwpo_keycodes.h"
+#include "bwpo_layers.h"
 }
 
 using testing::_;
@@ -41,6 +41,10 @@ class LatchKeys : public TestFixture {
                 add_new_keys(report);
                 previous_report = report;
             });
+    }
+
+    void TearDown() override {
+        default_layer_set(LAYER_BIT(_HOST));
     }
 
     void press(KeymapKey &key) {
@@ -134,25 +138,29 @@ TEST_F(LatchKeys, ModifierHeldForMoreThanAMinuteDoesNotLatch) {
     EXPECT_THAT(received, ElementsAre("KC_A"));
 }
 
+// On the BWPO A layer, a key override sends a semicolon for Shift and the
+// comma key
 TEST_F(LatchKeys, TappedShiftEndsAfterKeyOverride) {
-    KeymapKey shift(0, 0, 0, LA_LSFT);
-    KeymapKey comma(0, 1, 0, KC_COMM);
-    KeymapKey a(0, 2, 0, KC_A);
+    KeymapKey shift(_BWPO_FOR_AZERTY, 0, 0, LA_LSFT);
+    KeymapKey comma(_BWPO_FOR_AZERTY, 1, 0, KC_M);
+    KeymapKey a(_BWPO_FOR_AZERTY, 2, 0, KC_Q);
     set_keymap({shift, comma, a});
+    default_layer_set(LAYER_BIT(_BWPO_FOR_AZERTY));
 
     tap(shift);
     tap(comma);
     tap(a);
 
-    EXPECT_THAT(received, ElementsAre("KC_SCLN", "KC_A"));
+    EXPECT_THAT(received, ElementsAre("KC_COMM", "KC_Q"));
 }
 
 TEST_F(LatchKeys, TappedShiftDoesNotStayPressedAfterKeyOverride) {
-    KeymapKey shift(0, 0, 0, LA_LSFT);
-    KeymapKey comma(0, 1, 0, KC_COMM);
-    KeymapKey a(0, 2, 0, KC_A);
-    KeymapKey b(0, 3, 0, KC_B);
+    KeymapKey shift(_BWPO_FOR_AZERTY, 0, 0, LA_LSFT);
+    KeymapKey comma(_BWPO_FOR_AZERTY, 1, 0, KC_M);
+    KeymapKey a(_BWPO_FOR_AZERTY, 2, 0, KC_Q);
+    KeymapKey b(_BWPO_FOR_AZERTY, 3, 0, KC_B);
     set_keymap({shift, comma, a, b});
+    default_layer_set(LAYER_BIT(_BWPO_FOR_AZERTY));
 
     tap(shift);
     tap(comma);
@@ -160,26 +168,60 @@ TEST_F(LatchKeys, TappedShiftDoesNotStayPressedAfterKeyOverride) {
     tap(a);
     tap(b);
 
-    EXPECT_THAT(received, ElementsAre("KC_SCLN", "KC_A", "KC_B"));
+    EXPECT_THAT(received, ElementsAre("KC_COMM", "KC_Q", "KC_B"));
 }
 
-// The comma key is transparent on the latched layer, so the key override of
-// layer 0 applies to it
+// The apostrophe key is transparent on the symbol layer, so the key
+// override of the BWPO A layer applies to it, and sends a question mark
 TEST_F(LatchKeys, TappedLayerEndsAfterKeyOverride) {
-    KeymapKey shift(0, 0, 0, LA_LSFT);
-    KeymapKey layer(0, 1, 0, LA_LAYER(1));
-    KeymapKey comma(0, 2, 0, KC_COMM);
-    KeymapKey a(0, 3, 0, KC_A);
-    set_keymap({shift, layer, comma, a, KeymapKey(1, 0, 0, KC_TRNS),
-                KeymapKey(1, 1, 0, KC_TRNS), KeymapKey(1, 2, 0, KC_TRNS),
-                KeymapKey(1, 3, 0, KC_B)});
+    KeymapKey shift(_BWPO_FOR_AZERTY, 0, 0, LA_LSFT);
+    KeymapKey symbol(_BWPO_FOR_AZERTY, 1, 0, LA_LAYER(_BFA_SYMB));
+    KeymapKey apostrophe(_BWPO_FOR_AZERTY, 2, 0, KC_4);
+    KeymapKey a(_BWPO_FOR_AZERTY, 3, 0, KC_Q);
+    set_keymap({shift, symbol, apostrophe, a,
+                KeymapKey(_BFA_SYMB, 0, 0, KC_TRNS),
+                KeymapKey(_BFA_SYMB, 1, 0, KC_TRNS),
+                KeymapKey(_BFA_SYMB, 2, 0, KC_TRNS),
+                KeymapKey(_BFA_SYMB, 3, 0, KC_0)});
+    default_layer_set(LAYER_BIT(_BWPO_FOR_AZERTY));
 
-    tap(layer);
+    tap(symbol);
     tap(shift);
-    tap(comma);
+    tap(apostrophe);
     tap(a);
 
-    EXPECT_THAT(received, ElementsAre("KC_SCLN", "KC_A"));
+    EXPECT_THAT(received, ElementsAre("S(KC_M)", "KC_Q"));
+}
+
+TEST_F(LatchKeys, FunctionAppliesAloneOnHost) {
+    KeymapKey function(_HOST, 0, 0, FUNCTION);
+    KeymapKey a(_HOST, 1, 0, KC_A);
+    set_keymap({function, a, KeymapKey(_FUNCTION, 0, 0, KC_TRNS),
+                KeymapKey(_FUNCTION, 1, 0, KC_F1),
+                KeymapKey(_BWPO_FUNCTION, 0, 0, KC_TRNS),
+                KeymapKey(_BWPO_FUNCTION, 1, 0, KC_QUOT)});
+
+    tap(function);
+    tap(a);
+    tap(a);
+
+    EXPECT_THAT(received, ElementsAre("KC_F1", "KC_A"));
+}
+
+TEST_F(LatchKeys, BwpoFunctionCompletesFunctionOnBwpo) {
+    KeymapKey function(_BWPO, 0, 0, FUNCTION);
+    KeymapKey a(_BWPO, 1, 0, KC_A);
+    set_keymap({function, a, KeymapKey(_FUNCTION, 0, 0, KC_TRNS),
+                KeymapKey(_FUNCTION, 1, 0, KC_F1),
+                KeymapKey(_BWPO_FUNCTION, 0, 0, KC_TRNS),
+                KeymapKey(_BWPO_FUNCTION, 1, 0, KC_QUOT)});
+    default_layer_set(LAYER_BIT(_BWPO));
+
+    tap(function);
+    tap(a);
+    tap(a);
+
+    EXPECT_THAT(received, ElementsAre("KC_QUOT", "KC_A"));
 }
 
 TEST_F(LatchKeys, ModifierAppliesUntilItsLastHeldKeyIsReleased) {

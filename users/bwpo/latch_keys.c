@@ -46,7 +46,7 @@ void end_latch(latch_t *latch) {
 }
 
 bool is_latch_expired(const latch_t *latch) {
-#if defined(LATCH_TIMEOUT) && LATCH_TIMEOUT > 0
+#if LATCH_TIMEOUT > 0
     return latch->latched &&
            timer_elapsed(last_latch_started_at) >= LATCH_TIMEOUT;
 #else

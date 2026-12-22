@@ -12,6 +12,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+#include "bwpo_layers.h"
 #include "caps_lock.h"
 #include "consumer_keys.h"
 #include "layer_keys.h"
@@ -57,4 +58,27 @@ void housekeeping_task_user(void) {
 static void end_used_latches(void) {
     end_used_latched_layers();
     end_used_latched_mods();
+}
+
+__attribute__((weak)) layer_state_t
+layer_state_set_keymap(layer_state_t state) {
+    return state;
+}
+
+static layer_state_t apply_bwpo_layer(layer_state_t state, uint8_t layer,
+                                      uint8_t bwpo_layer);
+
+layer_state_t layer_state_set_user(layer_state_t state) {
+    return layer_state_set_keymap(
+        apply_bwpo_layer(state, _FUNCTION, _BWPO_FUNCTION));
+}
+
+// On the bwpo base layer, a bwpo layer applies together with the layer that
+// it completes
+static layer_state_t apply_bwpo_layer(layer_state_t state, uint8_t layer,
+                                      uint8_t bwpo_layer) {
+    if (get_highest_layer(default_layer_state) == _BWPO &&
+        layer_state_cmp(state, layer))
+        return state | LAYER_BIT(bwpo_layer);
+    return state & ~LAYER_BIT(bwpo_layer);
 }

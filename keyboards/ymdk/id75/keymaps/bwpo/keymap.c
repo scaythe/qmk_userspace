@@ -14,39 +14,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 #include QMK_KEYBOARD_H
-#include "bwpo_keycodes.h"
-
-// QMK saves the base layer in the EEPROM as its bit in an 8-bit mask, so
-// the base layers must be among the first eight layers. A change in the
-// order of these layers can change the layer that the keyboard starts on.
-enum id75_layers {
-    _HOST,
-    _BWPO,
-    _BWPO_FOR_AZERTY,
-    _BFA_SYMB,
-    _QWERTY,
-    _Q_SYMB,
-    _NAVNUM,
-    _FUNCTION,
-    _BWPO_FUNCTION,
-    _ADJUST,
-};
-
-// A Raise key pressed again while NavNum is latched activates the Function
-// layer, and a third press returns to the base layer.
-#define RAISE LA_LAYER(_NAVNUM)
-#define FUNCTION LA_LAYER(_FUNCTION)
-#define ADJUST MO(_ADJUST)
-
-#define HOST DF(_HOST)
-#define QWERTY DF(_QWERTY)
-#define BWPO_FA DF(_BWPO_FOR_AZERTY)
-#define BWPO DF(_BWPO)
-
-#define SAVE_HO PDF(_HOST)
-#define SAVE_QW PDF(_QWERTY)
-#define SAVE_FA PDF(_BWPO_FOR_AZERTY)
-#define SAVE_BW PDF(_BWPO)
+#include "bwpo_layers.h"
 
 // clang-format off
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
@@ -257,45 +225,3 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 )
 };
 // clang-format on
-
-// The BWPO A layer sends the AZERTY keycodes of the bwpo characters. With
-// Shift, the `,`, `"`, `.` and `'` keys send the AZERTY keycodes of `;`,
-// `!`, `:` and `?`, which bwpo puts on their shifted position.
-#define BFA_SHIFT_OVERRIDE(key, replacement)              \
-    ko_make_with_layers(MOD_MASK_SHIFT, key, replacement, \
-                        1 << _BWPO_FOR_AZERTY)
-
-const key_override_t bfa_semicolon_override =
-    BFA_SHIFT_OVERRIDE(KC_M, KC_COMM);
-const key_override_t bfa_exclamation_override =
-    BFA_SHIFT_OVERRIDE(KC_3, KC_SLSH);
-const key_override_t bfa_colon_override =
-    BFA_SHIFT_OVERRIDE(S(KC_COMM), KC_DOT);
-const key_override_t bfa_question_override =
-    BFA_SHIFT_OVERRIDE(KC_4, S(KC_M));
-
-const key_override_t *key_overrides[] = {
-    &bfa_semicolon_override,
-    &bfa_exclamation_override,
-    &bfa_colon_override,
-    &bfa_question_override,
-};
-
-#define LAYER_BIT(layer) ((layer_state_t)1 << (layer))
-
-static layer_state_t apply_bwpo_layer(layer_state_t state, uint8_t layer,
-                                      uint8_t bwpo_layer);
-
-layer_state_t layer_state_set_user(layer_state_t state) {
-    return apply_bwpo_layer(state, _FUNCTION, _BWPO_FUNCTION);
-}
-
-// On the bwpo base layer, a bwpo layer applies together with the layer that
-// it completes
-static layer_state_t apply_bwpo_layer(layer_state_t state, uint8_t layer,
-                                      uint8_t bwpo_layer) {
-    if (get_highest_layer(default_layer_state) == _BWPO &&
-        layer_state_cmp(state, layer))
-        return state | LAYER_BIT(bwpo_layer);
-    return state & ~LAYER_BIT(bwpo_layer);
-}

@@ -5,7 +5,17 @@ Code shared by the bwpo keymaps. QMK builds it with every keymap named `bwpo`.
 `bwpo.c` defines `process_record_user`. A keymap processes its own keycodes in a
 `process_record_keymap` function, with the same signature and return value.
 
+A keymap changes the state of its layers in a `layer_state_set_keymap` function,
+which the userspace calls with the state that it has computed, and which returns
+the new state.
+
 `bwpo_keycodes.h` defines the keycodes of the userspace that the keymaps use.
+`bwpo_layers.h` defines the layers of the keymaps, and the keys that activate
+them. Each keymap defines the keys of these layers in its own `keymap.c`.
+
+`key_overrides.c` defines the QMK key overrides of the BWPO A layer, the base
+layer for a host that uses an AZERTY keyboard layout. With Shift, the
+punctuation keys of this layer send the shifted characters of the bwpo layout.
 
 ## Latch keys
 
@@ -30,9 +40,10 @@ latch that a tap starts:
   before `TAPPING_TERM`, all latch their layer or their modifier
 - A second press on a key ends the latch of its layer or its modifier, and
   cannot start a new latch
-- If the `config.h` of the keymap sets `LATCH_TIMEOUT` to a positive value, the
-  latches end together when no action key is pressed during this delay after the
-  last latch. Otherwise, they last until the next action key ends them
+- The latches end together when no action key is pressed during `LATCH_TIMEOUT`
+  after the last latch. The `config.h` of the userspace sets this delay, and the
+  `config.h` of a keymap can redefine it. With 0, the latches last until the
+  next action key ends them
 
 ## Layer keys
 

@@ -15,41 +15,9 @@
  */
 
 #include QMK_KEYBOARD_H
-#include "bwpo_keycodes.h"
+#include "bwpo_layers.h"
 #include "layer_keys.h"
 #include "latch_mods.h"
-
-// QMK saves the base layer in the EEPROM as its bit in an 8-bit mask, so
-// the base layers must be among the first eight layers. A change in the
-// order of these layers can change the layer that the keyboard starts on.
-enum preonic_layers {
-    _HOST,
-    _BWPO,
-    _BWPO_FOR_AZERTY,
-    _BFA_SYMB,
-    _QWERTY,
-    _Q_SYMB,
-    _NAVNUM,
-    _FUNCTION,
-    _BWPO_FUNCTION,
-    _ADJUST,
-};
-
-// A Raise key pressed again while NavNum is latched activates the Function
-// layer, and a third press returns to the base layer.
-#define RAISE LA_LAYER(_NAVNUM)
-#define FUNCTION LA_LAYER(_FUNCTION)
-#define ADJUST MO(_ADJUST)
-
-#define HOST DF(_HOST)
-#define QWERTY DF(_QWERTY)
-#define BWPO_FA DF(_BWPO_FOR_AZERTY)
-#define BWPO DF(_BWPO)
-
-#define SAVE_HO PDF(_HOST)
-#define SAVE_QW PDF(_QWERTY)
-#define SAVE_FA PDF(_BWPO_FOR_AZERTY)
-#define SAVE_BW PDF(_BWPO)
 
 // clang-format off
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
@@ -261,55 +229,6 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 };
 // clang-format on
 
-// The BWPO A layer sends the AZERTY keycodes of the bwpo characters. With
-// Shift, the `,`, `"`, `.` and `'` keys send the AZERTY keycodes of `;`,
-// `!`, `:` and `?`, which bwpo puts on their shifted position.
-#define BFA_SHIFT_OVERRIDE(key, replacement)              \
-    ko_make_with_layers(MOD_MASK_SHIFT, key, replacement, \
-                        1 << _BWPO_FOR_AZERTY)
-
-const key_override_t bfa_semicolon_override =
-    BFA_SHIFT_OVERRIDE(KC_M, KC_COMM);
-const key_override_t bfa_exclamation_override =
-    BFA_SHIFT_OVERRIDE(KC_3, KC_SLSH);
-const key_override_t bfa_colon_override =
-    BFA_SHIFT_OVERRIDE(S(KC_COMM), KC_DOT);
-const key_override_t bfa_question_override =
-    BFA_SHIFT_OVERRIDE(KC_4, S(KC_M));
-
-const key_override_t *key_overrides[] = {
-    &bfa_semicolon_override,
-    &bfa_exclamation_override,
-    &bfa_colon_override,
-    &bfa_question_override,
-};
-
-#define LAYER_BIT(layer) ((layer_state_t)1 << (layer))
-
-static layer_state_t apply_bwpo_layer(layer_state_t state, uint8_t layer,
-                                      uint8_t bwpo_layer);
-#ifdef AUDIO_ENABLE
-static void play_layer_song(layer_state_t state);
-#endif
-
-layer_state_t layer_state_set_user(layer_state_t state) {
-    state = apply_bwpo_layer(state, _FUNCTION, _BWPO_FUNCTION);
-#ifdef AUDIO_ENABLE
-    play_layer_song(state);
-#endif
-    return state;
-}
-
-// On the bwpo base layer, a bwpo layer applies together with the layer that
-// it completes
-static layer_state_t apply_bwpo_layer(layer_state_t state, uint8_t layer,
-                                      uint8_t bwpo_layer) {
-    if (get_highest_layer(default_layer_state) == _BWPO &&
-        layer_state_cmp(state, layer))
-        return state | LAYER_BIT(bwpo_layer);
-    return state & ~LAYER_BIT(bwpo_layer);
-}
-
 #ifdef AUDIO_ENABLE
 // Plays a note when a NavNum, Function, Adjust or symbol layer is
 // activated, or when a modifier is latched, and a low note when it ends.
@@ -335,11 +254,17 @@ static float off_song[][2]         = SONG(S__NOTE(_C3));
 
 static float latches_expired_song[][2] = SONG(S__NOTE(_C4), S__NOTE(_C3));
 
+static void play_layer_song(layer_state_t state);
 static bool layers_turned_on(layer_state_t before, layer_state_t after,
                              layer_state_t layers);
 static bool layers_turned_off(layer_state_t before, layer_state_t after,
                               layer_state_t layers);
 static void play_mod_on_song(uint8_t mods);
+
+layer_state_t layer_state_set_keymap(layer_state_t state) {
+    play_layer_song(state);
+    return state;
+}
 
 static void play_layer_song(layer_state_t state) {
     if (layers_turned_on(layer_state, state, LAYER_BIT(_ADJUST)))

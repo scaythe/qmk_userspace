@@ -15,5 +15,3 @@
 #pragma once
 
 #include "test_common.h"
-
-#define LATCH_TIMEOUT 3000

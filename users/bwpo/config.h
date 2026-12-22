@@ -12,10 +12,8 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-#include "quantum.h"
+#pragma once
 
-// On layer 0, Shift and the comma key send a semicolon
-const key_override_t semicolon_override =
-    ko_make_with_layers(MOD_MASK_SHIFT, KC_COMM, KC_SCLN, 1 << 0);
-
-const key_override_t *key_overrides[] = {&semicolon_override};
+// Delay in milliseconds after the last latch, after which all the latches
+// end if no action key is pressed
+#define LATCH_TIMEOUT 3000

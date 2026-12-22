@@ -47,7 +47,7 @@ void start_latch(latch_t *latch);
 // Called on the press of an action key, while the latch is started
 void use_latch(latch_t *latch);
 void end_latch(latch_t *latch);
-// Always false when LATCH_TIMEOUT is not defined or not positive
+// Always false when LATCH_TIMEOUT is 0
 bool is_latch_expired(const latch_t *latch);
 
 // Modifier keys change what the next keys do: the regular modifiers, the
