@@ -145,6 +145,9 @@ Shift. The host reports the state of Caps Lock through the keyboard LEDs. Do not
 remap the Caps Lock keycode on the host, for example with the xkb option
 `compose:caps`, because the Shift keys would then no longer toggle Caps Lock.
 
+`rules.mk` disables Command, a QMK feature that turns the other keys into
+commands while both Shift keys are held.
+
 ## Consumer keys
 
 `consumer_keys.c` handles the keys of the keymaps that send a usage of the
