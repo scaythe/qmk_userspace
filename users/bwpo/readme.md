@@ -58,16 +58,15 @@ bind Lock to locking the session.
   thumb row and activate a symbol layer. On the QWERTY layer, this symbol layer
   holds the US keys that the grid lacks. On the BWPO A layer, it holds the AltGr
   characters of bwpo
-- Raise activates the NavNum layer, modeled on that of Ergo-L. It holds the
-  navigation and editing keys under the left hand, and a numeric keypad under
-  the right hand. The numeric keypad gives digits only when Num Lock is on
-- Pressing a Raise key while NavNum is active switches to the Function layer,
-  which holds the function keys. On the BWPO layer, Function also holds the
-  accented letters and the editing shortcuts of `bwpo(ortho)`
-- Holding the top right key of Function activates the Adjust layer, which holds
-  the keys for the bootloader and the layers for the host keyboard layouts
-- A third press on a Raise key ends Function, so that the presses on Raise go
-  from the base layer to NavNum, then to Function, then back to the base layer
+- The NavNum key activates the NavNum layer, modeled on that of Ergo-L. It holds
+  the navigation and editing keys under the left hand, and a numeric keypad
+  under the right hand. The numeric keypad gives digits only when Num Lock is on
+- The Function key activates the Function layer, which holds F1 to F13 and keys
+  such as Print Screen. On the BWPO base layer, the Function layer also holds
+  the accented letters and the editing shortcuts of `bwpo(ortho)`
+- Holding the top right key of the Function layer activates the Adjust layer,
+  which holds the keys for the bootloader and the layers for the host keyboard
+  layouts
 
 The editing keys of NavNum are keys of the USB HID standard, which do not depend
 on the keyboard layout of the host. The editing shortcuts of the BWPO layer send
@@ -81,10 +80,10 @@ The keys of the keymaps are of two kinds:
   GUI, the latch modifier keys and the layer keys
 - Action keys are all the other keys
 
-The Raise and Symbol keys are latch layer keys, and Shift, Ctrl, Alt and RAlt
-are latch modifier keys. They follow the same rules, which delay no key.
-`tapping.c` tells a tap from a hold, and `latch_keys.c` keeps the latch that a
-tap starts:
+The NavNum, Function and Symbol keys are latch layer keys, and Shift, Ctrl, Alt
+and RAlt are latch modifier keys. They follow the same rules, which delay no
+key. `tapping.c` tells a tap from a hold, and `latch_keys.c` keeps the latch
+that a tap starts:
 
 - A latch key applies its layer or its modifier from its press to its release,
   like a regular key

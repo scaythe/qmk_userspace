@@ -36,10 +36,6 @@ enum bwpo_layers {
 
 #define LAYER_BIT(layer) ((layer_state_t)1 << (layer))
 
-// The Raise keys are NAVNUM on the base layers and FUNCTION on the NavNum
-// layer. A Raise key pressed again while NavNum is latched therefore
-// activates the Function layer, and a third press returns to the base
-// layer.
 #define NAVNUM LA_LAYER(_NAVNUM)
 #define FUNCTION LA_LAYER(_FUNCTION)
 #define ADJUST MO(_ADJUST)

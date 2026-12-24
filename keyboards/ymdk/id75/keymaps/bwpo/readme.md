@@ -37,7 +37,7 @@ Without `--local`, the task also needs `gh` authenticated on GitHub. mise
 installs `gh`, and the `nu` that runs the task, from the `[tools]` section of
 `mise.toml`.
 
-To put the ID75 in bootloader mode, tap Raise twice, then hold the top right key
-and press the key at the position of B. Two quick presses on the reset button
-under the PCB, or holding the top-left key while plugging the keyboard in, also
-put it in bootloader mode.
+To put the ID75 in bootloader mode, tap the Function key, then hold the top
+right key and press the key at the position of B. Two quick presses on the reset
+button under the PCB, or holding the top-left key while plugging the keyboard
+in, also put it in bootloader mode.

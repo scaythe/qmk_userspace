@@ -89,7 +89,6 @@
         "Ctrl",
         "Sys",
         "Alt",
-        "NavNum",
         "AltGr",
         {
             "a": 4
@@ -99,8 +98,9 @@
             "a": 7
         },
         "Enter",
-        "AltGr",
+        "Function",
         "NavNum",
+        "AltGr",
         "Alt",
         "Sys",
         "Ctrl"
@@ -181,12 +181,12 @@
         "Ctrl",
         "Sys",
         "Alt",
-        "Function",
         "AltGr",
         "Space",
         "Enter",
-        "AltGr",
         "Function",
+        "NavNum",
+        "AltGr",
         "Alt",
         "Sys",
         "Ctrl"
@@ -267,12 +267,12 @@
         "Ctrl",
         "Sys",
         "Alt",
-        "",
         "AltGr",
         "Space",
         "Enter",
+        "Function",
+        "NavNum",
         "AltGr",
-        "",
         "Alt",
         "Sys",
         "Ctrl"

@@ -29,15 +29,15 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * |------+------+------+------+------+------+------+------+------+------+------+------+------+------+------|
  * |Shift |  Z   |  X   |  C   |  V   |  B   | Left | Down |Right |  N   |  M   |  ,   |  .   |  /   |Shift |
  * |------+------+------+------+------+------+------+------+------+------+------+------+------+------+------|
- * | Ctrl | GUI  | LAlt |NavNum| RAlt |Space |Enter | Caps |Space |Enter | RAlt |NavNum| LAlt | GUI  | Ctrl |
+ * | Ctrl | GUI  | LAlt | XXXX | RAlt |Space |Enter | Caps | Func |NavNum| RAlt | XXXX | LAlt | GUI  | Ctrl |
  * `--------------------------------------------------------------------------------------------------------'
  */
 [_HOST] = LAYOUT_ortho_5x15(
-  KC_ESC,   KC_1,    KC_2,     KC_3,   KC_4,     KC_5,   KC_PSCR, LOCK_SCREEN, KC_MPLY, KC_6,   KC_7,     KC_8,    KC_9,     KC_0,    KC_F13,
-  KC_TAB,   KC_Q,    KC_W,     KC_E,   KC_R,     KC_T,   KC_PGUP, KC_INS,      KC_HOME, KC_Y,   KC_U,     KC_I,    KC_O,     KC_P,    KC_APP,
-  KC_BSPC,  KC_A,    KC_S,     KC_D,   KC_F,     KC_G,   KC_PGDN, KC_UP,       KC_END,  KC_H,   KC_J,     KC_K,    KC_L,     KC_SCLN, KC_DEL,
-  LA_LSFT,  KC_Z,    KC_X,     KC_C,   KC_V,     KC_B,   KC_LEFT, KC_DOWN,     KC_RGHT, KC_N,   KC_M,     KC_COMM, KC_DOT,   KC_SLSH, LA_RSFT,
-  LA_LCTL,  KC_LGUI, LA_LALT,  NAVNUM, LA_RALT,  KC_SPC, KC_ENT,  KC_CAPS,     KC_SPC,  KC_ENT, LA_RALT,  NAVNUM,  LA_LALT,  KC_RGUI, LA_RCTL
+  KC_ESC,  KC_1,    KC_2,    KC_3,    KC_4,    KC_5,   KC_PSCR, LOCK_SCREEN, KC_MPLY,  KC_6,   KC_7,    KC_8,    KC_9,    KC_0,    KC_F13,
+  KC_TAB,  KC_Q,    KC_W,    KC_E,    KC_R,    KC_T,   KC_PGUP, KC_INS,      KC_HOME,  KC_Y,   KC_U,    KC_I,    KC_O,    KC_P,    KC_APP,
+  KC_BSPC, KC_A,    KC_S,    KC_D,    KC_F,    KC_G,   KC_PGDN, KC_UP,       KC_END,   KC_H,   KC_J,    KC_K,    KC_L,    KC_SCLN, KC_DEL,
+  LA_LSFT, KC_Z,    KC_X,    KC_C,    KC_V,    KC_B,   KC_LEFT, KC_DOWN,     KC_RGHT,  KC_N,   KC_M,    KC_COMM, KC_DOT,  KC_SLSH, LA_RSFT,
+  LA_LCTL, KC_LGUI, LA_LALT, XXXXXXX, LA_RALT, KC_SPC, KC_ENT,  KC_CAPS,     FUNCTION, NAVNUM, LA_RALT, XXXXXXX, LA_LALT, KC_RGUI, LA_RCTL
 ),
 
 /* bwpo
@@ -62,7 +62,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * |------+------+------+------+------+------+------+------+------+------+------+------+------+------+------|
  * |Shift |  "   |  Y   |  X   |  .   |  K   | Left | Down |Right |  '   |  Q   |  G   |  H   |  F   |Shift |
  * |------+------+------+------+------+------+------+------+------+------+------+------+------+------+------|
- * | Ctrl | GUI  | LAlt |NavNum|Symbol|Space |Enter | Caps |Space |Enter |Symbol|NavNum| LAlt | GUI  | Ctrl |
+ * | Ctrl | GUI  | LAlt | XXXX |Symbol|Space |Enter | Caps | Func |NavNum|Symbol| XXXX | LAlt | GUI  | Ctrl |
  * `--------------------------------------------------------------------------------------------------------'
  */
 [_BWPO_FOR_AZERTY] = LAYOUT_ortho_5x15(
@@ -83,7 +83,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * |------+------+------+------+------+------+------+------+------+------+------+------+------+------+------|
  * |      |  \   |  {   |  }   |  È   |  ~   |      |      |      |      |      |  `   |  #   |  Ç   |      |
  * |------+------+------+------+------+------+------+------+------+------+------+------+------+------+------|
- * |      |      |      |      |      |  _   |      |      |  _   |      |      |      |      |      |      |
+ * |      |      |      |      |      |  _   |      |      |      |      |      |      |      |      |      |
  * `--------------------------------------------------------------------------------------------------------'
  */
 [_BFA_SYMB] = LAYOUT_ortho_5x15(
@@ -91,7 +91,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   _______, ALGR(KC_6), KC_2,       KC_1,         ALGR(KC_5), ALGR(KC_MINS), _______, _______, _______, ALGR(KC_E), KC_EQL,    S(KC_QUOT), KC_LBRC,    KC_RBRC, _______,
   _______, KC_0,       KC_NUBS,    S(KC_NUBS),   KC_5,       KC_MINS,       _______, _______, _______, ALGR(KC_0), S(KC_EQL), KC_6,       S(KC_DOT),  KC_NUHS, _______,
   _______, ALGR(KC_8), ALGR(KC_4), ALGR(KC_EQL), KC_7,       ALGR(KC_2),    _______, _______, _______, _______,    _______,   ALGR(KC_7), ALGR(KC_3), KC_9,    _______,
-  _______, _______,    _______,    _______,      _______,    KC_8,          _______, _______, KC_8,    _______,    _______,   _______,    _______,    _______, _______
+  _______, _______,    _______,    _______,      _______,    KC_8,          _______, _______, _______, _______,    _______,   _______,    _______,    _______, _______
 ),
 
 /* qwerty
@@ -104,7 +104,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * |------+------+------+------+------+------+------+------+------+------+------+------+------+------+------|
  * |Shift |  Z   |  X   |  C   |  V   |  B   | Left | Down |Right |  N   |  M   |  ,   |  .   |  /   |Shift |
  * |------+------+------+------+------+------+------+------+------+------+------+------+------+------+------|
- * | Ctrl | GUI  | LAlt |NavNum|Symbol|Space |Enter | Caps |Space |Enter |Symbol|NavNum| LAlt | GUI  | Ctrl |
+ * | Ctrl | GUI  | LAlt | XXXX |Symbol|Space |Enter | Caps | Func |NavNum|Symbol| XXXX | LAlt | GUI  | Ctrl |
  * `--------------------------------------------------------------------------------------------------------'
  */
 [_QWERTY] = LAYOUT_ortho_5x15(
@@ -146,18 +146,18 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * |------+------+------+------+------+------+------+------+------+------+------+------+------+------+------|
  * |      | Undo | Cut  | Copy |Paste | Redo |      |      |      |  ,   |  1   |  2   |  3   |  .   |      |
  * |------+------+------+------+------+------+------+------+------+------+------+------+------+------+------|
- * |      |      |      | Func |      |      |      |      |      |      |      | Func |      |      |      |
+ * |      |      |      |      |      |      |      |      |      |      |      |      |      |      |      |
  * `--------------------------------------------------------------------------------------------------------'
  */
 [_NAVNUM] = LAYOUT_ortho_5x15(
-  _______, _______,    _______, _______,  _______, _______, _______, _______, _______, _______, _______, _______,  _______, _______, _______,
-  _______, KC_ESC,     KC_HOME, KC_UP,    KC_END,  KC_PGUP, _______, _______, _______, KC_NUM,  KC_KP_7, KC_KP_8,  KC_KP_9, KC_PSLS, _______,
-  _______, SELECT_ALL, KC_LEFT, KC_DOWN,  KC_RGHT, KC_PGDN, _______, _______, _______, KC_PMNS, KC_KP_4, KC_KP_5,  KC_KP_6, KC_KP_0, _______,
-  _______, KC_UNDO,    KC_CUT,  KC_COPY,  KC_PSTE, KC_AGIN, _______, _______, _______, KC_PCMM, KC_KP_1, KC_KP_2,  KC_KP_3, KC_PDOT, _______,
-  _______, _______,    _______, FUNCTION, _______, _______, _______, _______, _______, _______, _______, FUNCTION, _______, _______, _______
+  _______, _______,    _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______,
+  _______, KC_ESC,     KC_HOME, KC_UP,   KC_END,  KC_PGUP, _______, _______, _______, KC_NUM,  KC_KP_7, KC_KP_8, KC_KP_9, KC_PSLS, _______,
+  _______, SELECT_ALL, KC_LEFT, KC_DOWN, KC_RGHT, KC_PGDN, _______, _______, _______, KC_PMNS, KC_KP_4, KC_KP_5, KC_KP_6, KC_KP_0, _______,
+  _______, KC_UNDO,    KC_CUT,  KC_COPY, KC_PSTE, KC_AGIN, _______, _______, _______, KC_PCMM, KC_KP_1, KC_KP_2, KC_KP_3, KC_PDOT, _______,
+  _______, _______,    _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______
 ),
 
-/* Function (Raise twice)
+/* Function
  * ,--------------------------------------------------------------------------------------------------------.
  * |      |      |      |      |      |      |      |      |      |      |      |      |      |      |Adjust|
  * |------+------+------+------+------+------+------+------+------+------+------+------+------+------+------|
@@ -167,7 +167,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * |------+------+------+------+------+------+------+------+------+------+------+------+------+------+------|
  * |      |  F9  | F10  | F11  | F12  | F13  |      |      |      | XXXX | XXXX | XXXX | XXXX | XXXX |      |
  * |------+------+------+------+------+------+------+------+------+------+------+------+------+------+------|
- * |      |      |      | XXXX |      |      |      |      |      |      |      | XXXX |      |      |      |
+ * |      |      |      |      |      |      |      |      |      |      |      |      |      |      |      |
  * `--------------------------------------------------------------------------------------------------------'
  */
 [_FUNCTION] = LAYOUT_ortho_5x15(
@@ -175,7 +175,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   _______, KC_F1,   KC_F2,   KC_F3,   KC_F4,   LOCK_SCREEN, _______, _______, _______, KC_PSCR, XXXXXXX, XXXXXXX, XXXXXXX, KC_SCRL, _______,
   _______, KC_F5,   KC_F6,   KC_F7,   KC_F8,   KC_MPLY,     _______, _______, _______, KC_INS,  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, _______,
   _______, KC_F9,   KC_F10,  KC_F11,  KC_F12,  KC_F13,      _______, _______, _______, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, _______,
-  _______, _______, _______, XXXXXXX, _______, _______,     _______, _______, _______, _______, _______, XXXXXXX, _______, _______, _______
+  _______, _______, _______, _______, _______, _______,     _______, _______, _______, _______, _______, _______, _______, _______, _______
 ),
 
 /* bwpo function
@@ -203,7 +203,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   _______, _______, _______, _______, _______, _______, _______, _______, _______, _______,          _______,    _______,    _______,    _______,    _______
 ),
 
-/* Adjust (Raise twice, then the top right key held)
+/* Adjust (Function, then the top right key held)
  * ,--------------------------------------------------------------------------------------------------------.
  * |      |      |      |      |      |      |      |      |      |      |      |      |      |      |      |
  * |------+------+------+------+------+------+------+------+------+------+------+------+------+------+------|

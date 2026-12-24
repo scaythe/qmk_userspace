@@ -122,7 +122,7 @@
         "Ctrl",
         "Sys",
         "Alt",
-        "NavNum",
+        "",
         "AltGr",
         {
             "a": 4
@@ -133,16 +133,10 @@
         },
         "Enter",
         "Caps",
-        {
-            "a": 4
-        },
-        "Space\n\n\n_",
-        {
-            "a": 7
-        },
-        "Enter",
-        "AltGr",
+        "Function",
         "NavNum",
+        "AltGr",
+        "",
         "Alt",
         "Sys",
         "Ctrl"
@@ -238,15 +232,15 @@
         "Ctrl",
         "Sys",
         "Alt",
-        "Function",
+        "",
         "AltGr",
         "Space",
         "Enter",
         "Caps",
-        "Space",
-        "Enter",
-        "AltGr",
         "Function",
+        "NavNum",
+        "AltGr",
+        "",
         "Alt",
         "Sys",
         "Ctrl"
@@ -347,8 +341,8 @@
         "Space",
         "Enter",
         "Caps",
-        "Space",
-        "Enter",
+        "Function",
+        "NavNum",
         "AltGr",
         "",
         "Alt",
