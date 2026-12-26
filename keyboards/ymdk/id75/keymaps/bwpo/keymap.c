@@ -40,6 +40,28 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   LA_LCTL, KC_LGUI, LA_LALT, XXXXXXX, LA_RALT, KC_SPC, KC_ENT,  KC_CAPS,     FUNCTION, NAVNUM, LA_RALT, XXXXXXX, LA_LALT, KC_RGUI, LA_RCTL
 ),
 
+/* home row mods
+ * Held, these keys of the host layer are modifiers.
+ * ,--------------------------------------------------------------------------------------------------------.
+ * |      |      |      |      |      |      |      |      |      |      |      |      |      |      |      |
+ * |------+------+------+------+------+------+------+------+------+------+------+------+------+------+------|
+ * |      |      |      |      |      |      |      |      |      |      |      |      |      |      |      |
+ * |------+------+------+------+------+------+------+------+------+------+------+------+------+------+------|
+ * |      |Shift | GUI  | Ctrl | Alt  |      |      |      |      |      | Alt  | Ctrl | GUI  |Shift |      |
+ * |------+------+------+------+------+------+------+------+------+------+------+------+------+------+------|
+ * |      |      |      |      |      |      |      |      |      |      |      |      |      |      |      |
+ * |------+------+------+------+------+------+------+------+------+------+------+------+------+------+------|
+ * |      |      |      |      |      |      |      |      |      |      |      |      |      |      |      |
+ * `--------------------------------------------------------------------------------------------------------'
+ */
+[_HOME_ROW_MODS] = LAYOUT_ortho_5x15(
+  _______, _______,      _______,      _______,      _______,      _______, _______, _______, _______, _______, _______,      _______,      _______,      _______,         _______,
+  _______, _______,      _______,      _______,      _______,      _______, _______, _______, _______, _______, _______,      _______,      _______,      _______,         _______,
+  _______, LSFT_T(KC_A), LGUI_T(KC_S), LCTL_T(KC_D), LALT_T(KC_F), _______, _______, _______, _______, _______, LALT_T(KC_J), LCTL_T(KC_K), LGUI_T(KC_L), RSFT_T(KC_SCLN), _______,
+  _______, _______,      _______,      _______,      _______,      _______, _______, _______, _______, _______, _______,      _______,      _______,      _______,         _______,
+  _______, _______,      _______,      _______,      _______,      _______, _______, _______, _______, _______, _______,      _______,      _______,      _______,         _______
+),
+
 /* bwpo
  * The keys of the host layer, for a host that uses the bwpo(ortho) xkb layout.
  * With this base layer, the bwpo NavNum layer completes the NavNum layer, and
@@ -139,7 +161,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
 /* NavNum
  * The slash, the minus, the comma and the dot are on their Ergo-L keys, for a
- * host that uses Ergo-L.
+ * host that uses Ergo-L. Held, 4, 5, 6 and 0 are Alt, Ctrl, GUI and Shift.
  * ,--------------------------------------------------------------------------------------------------------.
  * |      |      |      |      |      |      |      |      |      |      |      |      |      |      |      |
  * |------+------+------+------+------+------+------+------+------+------+------+------+------+------+------|
@@ -153,11 +175,11 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * `--------------------------------------------------------------------------------------------------------'
  */
 [_NAVNUM] = LAYOUT_ortho_5x15(
-  _______, _______,    _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______,    _______,
-  _______, KC_ESC,     KC_HOME, KC_UP,   KC_END,  KC_PGUP, _______, _______, _______, KC_MINS, KC_7,    KC_8,    KC_9,    LAYER_LOCK, _______,
-  _______, SELECT_ALL, KC_LEFT, KC_DOWN, KC_RGHT, KC_PGDN, _______, _______, _______, KC_C,    KC_4,    KC_5,    KC_6,    KC_0,       _______,
-  _______, KC_UNDO,    KC_CUT,  KC_COPY, KC_PSTE, KC_AGIN, _______, _______, _______, KC_DOT,  KC_1,    KC_2,    KC_3,    KC_N,       _______,
-  _______, _______,    _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, _______,    _______
+  _______, _______,    _______, _______, _______, _______, _______, _______, _______, _______, _______,      _______,      _______,      _______,      _______,
+  _______, KC_ESC,     KC_HOME, KC_UP,   KC_END,  KC_PGUP, _______, _______, _______, KC_MINS, KC_7,         KC_8,         KC_9,         LAYER_LOCK,   _______,
+  _______, SELECT_ALL, KC_LEFT, KC_DOWN, KC_RGHT, KC_PGDN, _______, _______, _______, KC_C,    LALT_T(KC_4), LCTL_T(KC_5), LGUI_T(KC_6), RSFT_T(KC_0), _______,
+  _______, KC_UNDO,    KC_CUT,  KC_COPY, KC_PSTE, KC_AGIN, _______, _______, _______, KC_DOT,  KC_1,         KC_2,         KC_3,         KC_N,         _______,
+  _______, _______,    _______, _______, _______, _______, _______, _______, _______, _______, _______,      _______,      _______,      _______,      _______
 ),
 
 /* bwpo NavNum
@@ -234,7 +256,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * |------+------+------+------+------+------+------+------+------+------+------+------+------+------+------|
  * |      |  F1  |  F2  |  F3  |  F4  | Lock |      |      |      |PrtScr| XXXX | XXXX | XXXX |ScrLck|      |
  * |------+------+------+------+------+------+------+------+------+------+------+------+------+------+------|
- * |      |  F5  |  F6  |  F7  |  F8  | Play |      |      |      |Insert| XXXX | XXXX | XXXX | XXXX |      |
+ * |      |  F5  |  F6  |  F7  |  F8  | Play |      |      |      |Insert| LAlt | Ctrl | GUI  |Shift |      |
  * |------+------+------+------+------+------+------+------+------+------+------+------+------+------+------|
  * |      |  F9  | F10  | F11  | F12  | F13  |      |      |      | XXXX | XXXX | XXXX | XXXX | XXXX |      |
  * |------+------+------+------+------+------+------+------+------+------+------+------+------+------+------|
@@ -244,7 +266,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 [_FUNCTION] = LAYOUT_ortho_5x15(
   _______, _______, _______, _______, _______, _______,     _______, _______, _______, _______, _______, _______, _______, _______, ADJUST,
   _______, KC_F1,   KC_F2,   KC_F3,   KC_F4,   LOCK_SCREEN, _______, _______, _______, KC_PSCR, XXXXXXX, XXXXXXX, XXXXXXX, KC_SCRL, _______,
-  _______, KC_F5,   KC_F6,   KC_F7,   KC_F8,   KC_MPLY,     _______, _______, _______, KC_INS,  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, _______,
+  _______, KC_F5,   KC_F6,   KC_F7,   KC_F8,   KC_MPLY,     _______, _______, _______, KC_INS,  KC_LALT, KC_LCTL, KC_LGUI, KC_RSFT, _______,
   _______, KC_F9,   KC_F10,  KC_F11,  KC_F12,  KC_F13,      _______, _______, _______, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, _______,
   _______, _______, _______, _______, _______, _______,     _______, _______, _______, _______, _______, _______, _______, _______, _______
 ),
@@ -253,7 +275,8 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * Completes the Function layer on the bwpo base layer. The accented letters are
  * on US keys that the grid lacks, where the bwpo(ortho) xkb layout puts them.
  * Undo, Cut, Copy and Paste send Ctrl with the keys of z, x, c and v in this
- * layout, and Redo sends Ctrl and Shift with the key of z.
+ * layout, and Redo sends Ctrl and Shift with the key of z. Held, the accented
+ * letters of the home row are Alt, Ctrl, GUI and Shift.
  * ,--------------------------------------------------------------------------------------------------------.
  * |      |      |      |      |      |      |      |      |      |      |      |      |      |      |      |
  * |------+------+------+------+------+------+------+------+------+------+------+------+------+------+------|
@@ -267,11 +290,11 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * `--------------------------------------------------------------------------------------------------------'
  */
 [_BWPO_FUNCTION] = LAYOUT_ortho_5x15(
-  _______, _______, _______, _______, _______, _______, _______, _______, _______, _______,          _______,    _______,    _______,    _______,    _______,
-  _______, _______, _______, _______, _______, _______, _______, _______, _______, _______,          KC_BSLS,    _______,    KC_QUOT,    _______,    _______,
-  _______, _______, _______, _______, _______, _______, _______, _______, _______, _______,          KC_RBRC,    KC_LBRC,    KC_EQL,     KC_MINS,    _______,
-  _______, _______, _______, _______, _______, _______, _______, _______, _______, LCTL(LSFT(KC_T)), LCTL(KC_U), LCTL(KC_H), LCTL(KC_C), LCTL(KC_T), _______,
-  _______, _______, _______, _______, _______, _______, _______, _______, _______, _______,          _______,    _______,    _______,    _______,    _______
+  _______, _______, _______, _______, _______, _______, _______, _______, _______, _______,          _______,         _______,         _______,        _______,         _______,
+  _______, _______, _______, _______, _______, _______, _______, _______, _______, _______,          KC_BSLS,         _______,         KC_QUOT,        _______,         _______,
+  _______, _______, _______, _______, _______, _______, _______, _______, _______, _______,          LALT_T(KC_RBRC), LCTL_T(KC_LBRC), LGUI_T(KC_EQL), RSFT_T(KC_MINS), _______,
+  _______, _______, _______, _______, _______, _______, _______, _______, _______, LCTL(LSFT(KC_T)), LCTL(KC_U),      LCTL(KC_H),      LCTL(KC_C),     LCTL(KC_T),      _______,
+  _______, _______, _______, _______, _______, _______, _______, _______, _______, _______,          _______,         _______,         _______,        _______,         _______
 ),
 
 /* Adjust (Function, then the top right key held)
@@ -280,7 +303,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * |------+------+------+------+------+------+------+------+------+------+------+------+------+------+------|
  * |      | Boot |      |      |      |      |      |      |      |      |      |      |      |      |      |
  * |------+------+------+------+------+------+------+------+------+------+------+------+------+------+------|
- * |      |      |      |      |      |      |      |      |      |      | Host | BWPO |BWPO A|QWERTY|      |
+ * |      |      |      |      | HRM  |      |      |      |      |      | Host | BWPO |BWPO A|QWERTY|      |
  * |------+------+------+------+------+------+------+------+------+------+------+------+------+------+------|
  * |      |      |      |      |      |      |      |      |      |      |Save H|Save B|Save A|Save Q|      |
  * |------+------+------+------+------+------+------+------+------+------+------+------+------+------+------|
@@ -288,11 +311,11 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * `--------------------------------------------------------------------------------------------------------'
  */
 [_ADJUST] = LAYOUT_ortho_5x15(
-  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
-  XXXXXXX, QK_BOOT, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
-  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, HOST,    BWPO,    BWPO_FA, QWERTY,  XXXXXXX,
-  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, SAVE_HO, SAVE_BW, SAVE_FA, SAVE_QW, XXXXXXX,
-  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX
+  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,       XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
+  XXXXXXX, QK_BOOT, XXXXXXX, XXXXXXX, XXXXXXX,       XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
+  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, HOME_ROW_MODS, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, HOST,    BWPO,    BWPO_FA, QWERTY,  XXXXXXX,
+  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,       XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, SAVE_HO, SAVE_BW, SAVE_FA, SAVE_QW, XXXXXXX,
+  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,       XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX
 )
 };
 // clang-format on

@@ -15,25 +15,12 @@
 #include "latch_mods.h"
 #include "latch_keys.h"
 
+// Defined in quantum.c of QMK, which declares it in no header
+extern uint8_t extract_mod_bits(uint16_t code);
+
 // Number of latch modifier keys that can be held or latched at the same
 // time
 #define MAX_MOD_KEYS 8
-
-// The modifier of each latch modifier key, at the index of its keycode
-// from LATCH_MOD_KEYCODES_START
-static const uint8_t key_mods[] = {
-    [LA_LSFT - LATCH_MOD_KEYCODES_START] = MOD_BIT(KC_LSFT),
-    [LA_RSFT - LATCH_MOD_KEYCODES_START] = MOD_BIT(KC_RSFT),
-    [LA_LCTL - LATCH_MOD_KEYCODES_START] = MOD_BIT(KC_LCTL),
-    [LA_RCTL - LATCH_MOD_KEYCODES_START] = MOD_BIT(KC_RCTL),
-    [LA_LALT - LATCH_MOD_KEYCODES_START] = MOD_BIT(KC_LALT),
-    [LA_RALT - LATCH_MOD_KEYCODES_START] = MOD_BIT(KC_RALT),
-};
-
-_Static_assert(ARRAY_SIZE(key_mods) ==
-                   LATCH_MOD_KEYCODES_END - LATCH_MOD_KEYCODES_START,
-               "key_mods must give the modifier of the last "
-               "latch modifier key");
 
 // The key sends its modifier to the host like a regular modifier key, from
 // its press to its release. Its release can also latch the modifier in the
@@ -74,7 +61,7 @@ static uint8_t get_latched_mods(void);
 bool process_latch_mods(uint16_t keycode, keyrecord_t *record) {
     if (is_latch_mod_key(keycode))
         return process_latch_mod_key(keycode, record);
-    if (record->event.pressed && is_action_key(keycode)) use_mod_keys();
+    if (is_action_key_press(keycode, record)) use_mod_keys();
     return true;
 }
 
@@ -117,8 +104,7 @@ static latch_mod_key_t *find_latched_mod_key(void) {
 // process the key.
 static bool process_latch_mod_key(uint16_t keycode, keyrecord_t *record) {
     if (record->event.pressed)
-        press_mod_key(key_mods[keycode - LATCH_MOD_KEYCODES_START],
-                      record->event.key);
+        press_mod_key(extract_mod_bits(keycode), record->event.key);
     else
         release_mod_key(record->event.key);
     notify_latched_mods();

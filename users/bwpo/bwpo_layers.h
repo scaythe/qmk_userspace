@@ -23,6 +23,8 @@
 // order of these layers can change the layer that the keyboard starts on.
 enum bwpo_layers {
     _HOST,
+    // Completes the Host layer, and is not a base layer
+    _HOME_ROW_MODS,
     _BWPO,
     _BWPO_FOR_AZERTY,
     _BFA_SYMB,
@@ -42,6 +44,7 @@ enum bwpo_layers {
 #define NAVNUM LA_LAYER(_NAVNUM)
 #define FUNCTION LA_LAYER(_FUNCTION)
 #define ADJUST MO(_ADJUST)
+#define HOME_ROW_MODS TG(_HOME_ROW_MODS)
 
 #define HOST DF(_HOST)
 #define QWERTY DF(_QWERTY)

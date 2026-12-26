@@ -44,22 +44,22 @@
         {
             "a": 4
         },
-        "A\n\nÀ",
-        "U\n\n\n<",
-        "I\n\n\n>",
+        "A\n\nÀ\n\nShift",
+        "U\n\n\n<\nSys",
+        "I\n\n\n>\nCtrl",
         {
             "n": true
         },
-        "E\n\n\n(",
+        "E\n\n\n(\nAlt",
         ";\n,\n\n)",
         "C\n\n\n@",
         {
             "n": true
         },
-        "T\n\n\n+",
-        "S\n\n\n-",
-        "R\n\n\n/",
-        "N\n\n\n*",
+        "T\n\n\n+\nAlt",
+        "S\n\n\n-\nCtrl",
+        "R\n\n\n/\nSys",
+        "N\n\n\n*\nShift",
         {
             "a": 7
         },
@@ -157,10 +157,10 @@
         {
             "n": true
         },
-        "4",
-        "5",
-        "6",
-        "0",
+        "4\n\n\n\nAlt",
+        "5\n\n\n\nCtrl",
+        "6\n\n\n\nSys",
+        "0\n\n\n\nShift",
         "Delete"
     ],
     [
@@ -243,10 +243,10 @@
         {
             "n": true
         },
-        "Ê",
-        "Î",
-        "Û",
-        "Â",
+        "Ê\n\n\n\nAlt",
+        "Î\n\n\n\nCtrl",
+        "Û\n\n\n\nSys",
+        "Â\n\n\n\nShift",
         "Delete"
     ],
     [

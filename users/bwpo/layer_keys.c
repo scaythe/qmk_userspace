@@ -15,6 +15,9 @@
 #include "layer_keys.h"
 #include "latch_keys.h"
 
+_Static_assert(QK_MOMENTARY + 2 * MAX_LAYER - 1 <= QK_MOMENTARY_MAX,
+               "The MO keycodes must hold the latch layer keys");
+
 // Number of layer keys that can be held or latched at the same time
 #define MAX_LAYER_KEYS 8
 
@@ -116,7 +119,7 @@ static layer_key_t *find_latched_layer_key(void) {
 }
 
 static bool process_other_key(uint16_t keycode, keyrecord_t *record) {
-    if (record->event.pressed && is_action_key(keycode)) use_layer_keys();
+    if (is_action_key_press(keycode, record)) use_layer_keys();
     return true;
 }
 
@@ -135,9 +138,7 @@ static void press_layer_key(uint16_t keycode, keypos_t position) {
 }
 
 static uint8_t get_key_layer(uint16_t keycode) {
-    if (is_latch_layer_key(keycode))
-        return keycode - LATCH_LAYER_KEYCODES_START;
-    return QK_MOMENTARY_GET_LAYER(keycode);
+    return QK_MOMENTARY_GET_LAYER(keycode) % MAX_LAYER;
 }
 
 static void release_layer_key(keypos_t position) {

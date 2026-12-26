@@ -6,4 +6,4 @@ INTROSPECTION_KEYMAP_C = key_overrides.c
 # same two keys.
 COMMAND_ENABLE = no
 
-SRC += bwpo.c caps_lock.c consumer_keys.c latch_keys.c layer_keys.c latch_mods.c tapping.c
+SRC += bwpo.c caps_lock.c consumer_keys.c home_row_mods.c latch_keys.c layer_keys.c latch_mods.c tapping.c

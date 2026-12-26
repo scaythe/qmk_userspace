@@ -70,8 +70,9 @@ bind Lock to locking the session.
   such as Print Screen. On the BWPO base layer, the Function layer also holds
   the accented letters and the editing shortcuts of `bwpo(ortho)`
 - Holding the top right key of the Function layer activates the Adjust layer,
-  which holds the keys for the bootloader and the layers for the host keyboard
-  layouts
+  which holds the keys for the bootloader, the layers for the host keyboard
+  layouts, and the HRM key, which turns the [home row mods](#home-row-mods) of
+  the letters off and on
 
 The editing keys of NavNum are keys of the USB HID standard, which do not depend
 on the keyboard layout of the host. The editing shortcuts of the BWPO layer send
@@ -82,13 +83,14 @@ Ctrl with the keys of the `bwpo(ortho)` keyboard layout.
 The keys of the keymaps are of two kinds:
 
 - Modifier keys change what the next keys do: the regular modifiers, such as
-  GUI, the latch modifier keys, the layer keys and the Nav Lock key
-- Action keys are all the other keys
+  GUI, the latch modifier keys, the layer keys, the Nav Lock key and the held
+  home row mods
+- Action keys are all the other keys, including the tapped home row mods
 
 The NavNum, Function and Symbol keys are latch layer keys, and Shift, Ctrl, Alt
 and RAlt are latch modifier keys. They follow the same rules, which delay no
-key. `tapping.c` tells a tap from a hold, and `latch_keys.c` keeps the latch
-that a tap starts:
+key, unlike those of the [home row mods](#home-row-mods). `tapping.c` tells a
+tap from a hold, and `latch_keys.c` keeps the latch that a tap starts:
 
 - A latch key applies its layer or its modifier from its press to its release,
   like a regular key
@@ -158,6 +160,35 @@ remap the Caps Lock keycode on the host, for example with the xkb option
 
 `rules.mk` disables Command, a QMK feature that turns the other keys into
 commands while both Shift keys are held.
+
+## Home row mods
+
+The home row mods are keys of the home row that send their character when
+tapped, and act as a modifier when held. From the little finger to the index
+finger, their modifiers are Shift, GUI, Ctrl and Alt. The keymaps have home row
+mods in these places:
+
+- On the letters, for both hands, except with the BWPO A layer. The HRM key of
+  the Adjust layer turns them off and on, and they are on when the keyboard
+  starts
+- On the right hand of the NavNum layer, except with the BWPO A layer
+- On the right hand of the Function layer. On the BWPO base layer, the keys also
+  send the accented letters. On the other base layers, they are regular
+  modifiers
+
+Except where they are regular modifiers, the home row mods are QMK mod-tap keys,
+and their modifiers do not latch:
+
+- A key held for less than `HOME_ROW_MOD_TAPPING_TERM` sends its character on
+  its release. A key held for longer is a modifier, whatever the keys pressed in
+  the meantime
+- Until QMK has told a tap from a hold, it holds back the other keys pressed,
+  then sends them to the host in the right order
+- A home row mod on a letter, pressed less than `FLOW_TAP_TERM` after a key that
+  types text, such as another letter or Space, sends its letter on its press and
+  cannot act as a modifier
+
+The `config.h` of the userspace sets these two delays.
 
 ## Consumer keys
 

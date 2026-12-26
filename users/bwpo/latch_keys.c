@@ -54,7 +54,18 @@ bool is_latch_expired(const latch_t *latch) {
 #endif
 }
 
-bool is_action_key(uint16_t keycode) {
-    return !IS_MODIFIER_KEYCODE(keycode) && !is_latch_mod_key(keycode) &&
-           !is_layer_key(keycode) && keycode != LAYER_LOCK;
+static bool is_held_mod_tap_key(uint16_t           keycode,
+                                const keyrecord_t *record);
+
+bool is_action_key_press(uint16_t keycode, const keyrecord_t *record) {
+    return record->event.pressed && !IS_MODIFIER_KEYCODE(keycode) &&
+           !is_latch_mod_key(keycode) && !is_layer_key(keycode) &&
+           keycode != LAYER_LOCK && !is_held_mod_tap_key(keycode, record);
+}
+
+// QMK processes the press of a mod-tap key once it has told a tap from a
+// hold
+static bool is_held_mod_tap_key(uint16_t           keycode,
+                                const keyrecord_t *record) {
+    return IS_QK_MOD_TAP(keycode) && record->tap.count == 0;
 }

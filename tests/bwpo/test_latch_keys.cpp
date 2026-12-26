@@ -41,6 +41,9 @@ class LatchKeys : public TestFixture {
                 add_new_keys(report);
                 previous_report = report;
             });
+        // The start of the keyboard, before the first test of a fixture,
+        // turns on the home row mods, which most of the test keymaps lack
+        layer_clear();
     }
 
     void TearDown() override {
@@ -399,3 +402,174 @@ INSTANTIATE_TEST_SUITE_P(
     [](const testing::TestParamInfo<CompletingLayer> &info) {
         return info.param.name;
     });
+
+// Longer than a tap on a home row mod
+static const unsigned HOME_ROW_HOLD = HOME_ROW_MOD_TAPPING_TERM + 50;
+
+class HomeRowMods : public LatchKeys {
+   protected:
+    KeymapKey navnum = KeymapKey(_HOST, 0, 0, NAVNUM);
+    KeymapKey shift  = KeymapKey(_HOST, 1, 0, LA_LSFT);
+    KeymapKey ctrl_k = KeymapKey(_HOST, 2, 0, LCTL_T(KC_K));
+    KeymapKey a      = KeymapKey(_HOST, 3, 0, KC_A);
+
+    void SetUp() override {
+        LatchKeys::SetUp();
+        set_keymap({navnum, shift, ctrl_k, a,
+                    KeymapKey(_NAVNUM, 0, 0, KC_TRNS),
+                    KeymapKey(_NAVNUM, 1, 0, KC_TRNS),
+                    KeymapKey(_NAVNUM, 2, 0, LCTL_T(KC_5)),
+                    KeymapKey(_NAVNUM, 3, 0, KC_LEFT)});
+    }
+};
+
+TEST_F(HomeRowMods, HeldKeySendsItsModifier) {
+    press(ctrl_k);
+    idle_for(HOME_ROW_HOLD);
+    tap(a);
+    release(ctrl_k);
+    tap(a);
+
+    EXPECT_THAT(received, ElementsAre("C(KC_A)", "KC_A"));
+}
+
+// Between the tapping term of the latch keys and that of the home row mods
+TEST_F(HomeRowMods, KeyReleasedBeforeItsTappingTermSendsItsLetter) {
+    press(ctrl_k);
+    tap(a);
+    idle_for(HOLD - 30);
+    release(ctrl_k);
+
+    EXPECT_THAT(received, ElementsAre("KC_K", "KC_A"));
+}
+
+TEST_F(HomeRowMods, HeldKeyKeepsLatchedModifier) {
+    tap(shift);
+    press(ctrl_k);
+    idle_for(HOME_ROW_HOLD);
+    tap(a);
+    tap(a);
+    release(ctrl_k);
+
+    EXPECT_THAT(received,
+                ElementsAre(get_keycode_string(C(S(KC_A))), "C(KC_A)"));
+}
+
+TEST_F(HomeRowMods, HeldKeyKeepsLatchedLayer) {
+    tap(navnum);
+    press(ctrl_k);
+    idle_for(HOME_ROW_HOLD);
+    tap(a);
+    release(ctrl_k);
+    tap(a);
+
+    EXPECT_THAT(received, ElementsAre("C(KC_LEFT)", "KC_A"));
+}
+
+TEST_F(HomeRowMods, TappedKeyUsesLatchedModifier) {
+    tap(shift);
+    tap(ctrl_k);
+    tap(a);
+
+    EXPECT_THAT(received, ElementsAre("S(KC_K)", "KC_A"));
+}
+
+TEST_F(HomeRowMods, HeldModifierAppliesToKeyReleasedAfterIt) {
+    press(shift);
+    idle_for(HOLD);
+    press(ctrl_k);
+    release(shift);
+    release(ctrl_k);
+    tap(a);
+
+    EXPECT_THAT(received, ElementsAre("S(KC_K)", "KC_A"));
+}
+
+TEST_F(HomeRowMods, HeldLayerAppliesToKeyReleasedAfterIt) {
+    press(navnum);
+    idle_for(HOLD);
+    press(ctrl_k);
+    release(navnum);
+    release(ctrl_k);
+    tap(a);
+
+    EXPECT_THAT(received, ElementsAre("KC_5", "KC_A"));
+}
+
+// The home row mods on letters, turned off and on by a key of the keymap
+class LetterHomeRowMods : public LatchKeys {
+   protected:
+    KeymapKey toggle = KeymapKey(_HOST, 0, 0, HOME_ROW_MODS);
+    KeymapKey k      = KeymapKey(_HOST, 1, 0, KC_K);
+    KeymapKey a      = KeymapKey(_HOST, 2, 0, KC_A);
+
+    void SetUp() override {
+        LatchKeys::SetUp();
+        set_keymap({toggle, k, a, KeymapKey(_BWPO, 0, 0, KC_TRNS),
+                    KeymapKey(_BWPO, 1, 0, KC_TRNS),
+                    KeymapKey(_BWPO, 2, 0, KC_TRNS),
+                    KeymapKey(_BWPO_FOR_AZERTY, 0, 0, KC_TRNS),
+                    KeymapKey(_BWPO_FOR_AZERTY, 1, 0, KC_S),
+                    KeymapKey(_BWPO_FOR_AZERTY, 2, 0, KC_Q),
+                    KeymapKey(_HOME_ROW_MODS, 0, 0, KC_TRNS),
+                    KeymapKey(_HOME_ROW_MODS, 1, 0, LCTL_T(KC_K)),
+                    KeymapKey(_HOME_ROW_MODS, 2, 0, KC_TRNS)});
+        keyboard_post_init_user();
+    }
+
+    void hold_k_and_tap_a() {
+        press(k);
+        idle_for(HOME_ROW_HOLD);
+        tap(a);
+        release(k);
+    }
+};
+
+TEST_F(LetterHomeRowMods, AreOnAtStart) {
+    hold_k_and_tap_a();
+
+    EXPECT_THAT(received, ElementsAre("C(KC_A)"));
+}
+
+TEST_F(LetterHomeRowMods, ToggleTurnsThemOffThenOn) {
+    tap(toggle);
+    hold_k_and_tap_a();
+    tap(toggle);
+    hold_k_and_tap_a();
+
+    EXPECT_THAT(received, ElementsAre("KC_K", "KC_A", "C(KC_A)"));
+}
+
+TEST_F(LetterHomeRowMods, ApplyOnBwpo) {
+    default_layer_set(LAYER_BIT(_BWPO));
+
+    hold_k_and_tap_a();
+
+    EXPECT_THAT(received, ElementsAre("C(KC_A)"));
+}
+
+TEST_F(LetterHomeRowMods, DoNotApplyOnBwpoForAzerty) {
+    default_layer_set(LAYER_BIT(_BWPO_FOR_AZERTY));
+
+    hold_k_and_tap_a();
+
+    EXPECT_THAT(received, ElementsAre("KC_S", "KC_Q"));
+}
+
+TEST_F(LetterHomeRowMods, ApplyAgainAfterBwpoForAzerty) {
+    default_layer_set(LAYER_BIT(_BWPO_FOR_AZERTY));
+    default_layer_set(LAYER_BIT(_HOST));
+
+    hold_k_and_tap_a();
+
+    EXPECT_THAT(received, ElementsAre("C(KC_A)"));
+}
+
+TEST_F(LetterHomeRowMods, LetterTypedJustAfterAnotherIsSentOnItsPress) {
+    tap(a);
+    press(k);
+
+    EXPECT_THAT(received, ElementsAre("KC_A", "KC_K"));
+
+    release(k);
+}

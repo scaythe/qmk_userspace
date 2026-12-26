@@ -17,3 +17,13 @@
 // Delay in milliseconds after the last latch, after which all the latches
 // end if no action key is pressed
 #define LATCH_TIMEOUT 3000
+
+// Delay in milliseconds after which a held home row mod is a modifier, long
+// enough for a key of a word typed fast to stay a tap
+#define HOME_ROW_MOD_TAPPING_TERM 300
+#define TAPPING_TERM_PER_KEY
+
+// Delay in milliseconds after the press of a key that is_flow_tap_key of
+// QMK accepts, during which the home row mods on such keys send their
+// character on their press
+#define FLOW_TAP_TERM 150
