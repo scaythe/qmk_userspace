@@ -10,8 +10,8 @@ and the latch keys.
 `bwpo.kle.json` shows the keys of the BWPO layer and of its NavNum and Function
 layers, with the characters that the `bwpo(ortho)` keyboard layout of the host
 turns them into. The legend on the front of a key is the modifier that the key
-sends when held. To view this file, paste its content in the Raw data tab of
-[keyboard-layout-editor](https://www.keyboard-layout-editor.com).
+sends when held. To view `bwpo.kle.json`, drag it onto the canvas of
+[Keyboard Layout Editor NG](https://editor.keyboard-tools.xyz/).
 
 ## Flashing
 
