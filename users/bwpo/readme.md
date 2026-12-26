@@ -22,10 +22,11 @@ punctuation keys of this layer send the shifted characters of the bwpo layout.
 Each base layer sends the keys for a keyboard layout of the host:
 
 - Host sends each key as the key at the same position on a QWERTY keyboard, for
-  any keyboard layout of the host
+  any keyboard layout of the host. The exception is the `/`, `-`, `,` and `.`
+  keys of its NavNum layer, which suit only a host that uses Ergo-L
 - BWPO is for a host that uses the `bwpo(ortho)` keyboard layout. It sends the
-  keys of Host, and adds keys to Function, as the [Layers](#layers) section
-  describes
+  keys of Host, except for the `/`, `-`, `,` and `.` keys of NavNum, and adds
+  keys to Function, as the [Layers](#layers) section describes
 - BWPO A is for a host that uses a standard AZERTY keyboard layout. It sends the
   keycodes that this keyboard layout turns into bwpo
 - QWERTY sends the keys of a standard QWERTY keyboard, for a host that uses a
@@ -59,8 +60,11 @@ bind Lock to locking the session.
   holds the US keys that the grid lacks. On the BWPO A layer, it holds the AltGr
   characters of bwpo
 - The NavNum key activates the NavNum layer, modeled on that of Ergo-L. It holds
-  the navigation and editing keys under the left hand, and a numeric keypad
-  under the right hand. The numeric keypad gives digits only when Num Lock is on
+  the navigation and editing keys under the left hand, and the digits under the
+  right hand. The correct keycodes for the `/`, `-`, `,` and `.` keys next to
+  the digits depend on the keyboard layout of the host, so each base layer has
+  its own version of these four keys. The BWPO A layer also has its own digit
+  keys, because AZERTY types digits with Shift
 - The Function key activates the Function layer, which holds F1 to F13 and keys
   such as Print Screen. On the BWPO base layer, the Function layer also holds
   the accented letters and the editing shortcuts of `bwpo(ortho)`

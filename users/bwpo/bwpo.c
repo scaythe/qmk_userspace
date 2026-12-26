@@ -65,20 +65,34 @@ layer_state_set_keymap(layer_state_t state) {
     return state;
 }
 
-static layer_state_t apply_bwpo_layer(layer_state_t state, uint8_t layer,
-                                      uint8_t bwpo_layer);
+// A layer that applies together with another layer on a base layer, and
+// completes it
+typedef struct {
+    uint8_t base_layer;
+    uint8_t layer;
+    uint8_t completing_layer;
+} completing_layer_t;
+
+static const completing_layer_t completing_layers[] = {
+    {_BWPO, _FUNCTION, _BWPO_FUNCTION},
+    {_BWPO, _NAVNUM, _BWPO_NAVNUM},
+    {_BWPO_FOR_AZERTY, _NAVNUM, _BFA_NAVNUM},
+    {_QWERTY, _NAVNUM, _Q_NAVNUM},
+};
+
+static layer_state_t apply_completing_layer(layer_state_t      state,
+                                            completing_layer_t completing);
 
 layer_state_t layer_state_set_user(layer_state_t state) {
-    return layer_state_set_keymap(
-        apply_bwpo_layer(state, _FUNCTION, _BWPO_FUNCTION));
+    for (uint8_t i = 0; i < ARRAY_SIZE(completing_layers); i++)
+        state = apply_completing_layer(state, completing_layers[i]);
+    return layer_state_set_keymap(state);
 }
 
-// On the bwpo base layer, a bwpo layer applies together with the layer that
-// it completes
-static layer_state_t apply_bwpo_layer(layer_state_t state, uint8_t layer,
-                                      uint8_t bwpo_layer) {
-    if (get_highest_layer(default_layer_state) == _BWPO &&
-        layer_state_cmp(state, layer))
-        return state | LAYER_BIT(bwpo_layer);
-    return state & ~LAYER_BIT(bwpo_layer);
+static layer_state_t apply_completing_layer(layer_state_t      state,
+                                            completing_layer_t completing) {
+    if (get_highest_layer(default_layer_state) == completing.base_layer &&
+        layer_state_cmp(state, completing.layer))
+        return state | LAYER_BIT(completing.completing_layer);
+    return state & ~LAYER_BIT(completing.completing_layer);
 }

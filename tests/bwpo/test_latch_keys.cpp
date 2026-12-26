@@ -193,37 +193,6 @@ TEST_F(LatchKeys, TappedLayerEndsAfterKeyOverride) {
     EXPECT_THAT(received, ElementsAre("S(KC_M)", "KC_Q"));
 }
 
-TEST_F(LatchKeys, FunctionAppliesAloneOnHost) {
-    KeymapKey function(_HOST, 0, 0, FUNCTION);
-    KeymapKey a(_HOST, 1, 0, KC_A);
-    set_keymap({function, a, KeymapKey(_FUNCTION, 0, 0, KC_TRNS),
-                KeymapKey(_FUNCTION, 1, 0, KC_F1),
-                KeymapKey(_BWPO_FUNCTION, 0, 0, KC_TRNS),
-                KeymapKey(_BWPO_FUNCTION, 1, 0, KC_QUOT)});
-
-    tap(function);
-    tap(a);
-    tap(a);
-
-    EXPECT_THAT(received, ElementsAre("KC_F1", "KC_A"));
-}
-
-TEST_F(LatchKeys, BwpoFunctionCompletesFunctionOnBwpo) {
-    KeymapKey function(_BWPO, 0, 0, FUNCTION);
-    KeymapKey a(_BWPO, 1, 0, KC_A);
-    set_keymap({function, a, KeymapKey(_FUNCTION, 0, 0, KC_TRNS),
-                KeymapKey(_FUNCTION, 1, 0, KC_F1),
-                KeymapKey(_BWPO_FUNCTION, 0, 0, KC_TRNS),
-                KeymapKey(_BWPO_FUNCTION, 1, 0, KC_QUOT)});
-    default_layer_set(LAYER_BIT(_BWPO));
-
-    tap(function);
-    tap(a);
-    tap(a);
-
-    EXPECT_THAT(received, ElementsAre("KC_QUOT", "KC_A"));
-}
-
 TEST_F(LatchKeys, ModifierAppliesUntilItsLastHeldKeyIsReleased) {
     KeymapKey left(0, 0, 0, LA_RALT);
     KeymapKey right(0, 1, 0, LA_RALT);
@@ -281,3 +250,61 @@ TEST_F(LatchKeys, SecondKeyTappedAcrossReleaseOfFirstLatches) {
 
     EXPECT_THAT(received, ElementsAre("RALT(KC_A)", "RALT(KC_B)", "KC_C"));
 }
+
+// A layer that completes another layer on a base layer
+struct CompletingLayer {
+    std::string name;
+    uint8_t     base_layer;
+    uint8_t     layer;
+    uint8_t     completing_layer;
+};
+
+class CompletingLayers
+    : public LatchKeys,
+      public testing::WithParamInterface<CompletingLayer> {
+   protected:
+    KeymapKey layer_key =
+        KeymapKey(_HOST, 0, 0, LA_LAYER(GetParam().layer));
+    KeymapKey a = KeymapKey(_HOST, 1, 0, KC_A);
+
+    void SetUp() override {
+        LatchKeys::SetUp();
+        set_keymap({layer_key, a,
+                    KeymapKey(GetParam().base_layer, 0, 0, KC_TRNS),
+                    KeymapKey(GetParam().base_layer, 1, 0, KC_TRNS),
+                    KeymapKey(GetParam().layer, 0, 0, KC_TRNS),
+                    KeymapKey(GetParam().layer, 1, 0, KC_B),
+                    KeymapKey(GetParam().completing_layer, 0, 0, KC_TRNS),
+                    KeymapKey(GetParam().completing_layer, 1, 0, KC_C)});
+    }
+};
+
+TEST_P(CompletingLayers, LayerAppliesAloneOnHost) {
+    tap(layer_key);
+    tap(a);
+    tap(a);
+
+    EXPECT_THAT(received, ElementsAre("KC_B", "KC_A"));
+}
+
+TEST_P(CompletingLayers, CompletingLayerAppliesOnItsBaseLayer) {
+    default_layer_set(LAYER_BIT(GetParam().base_layer));
+
+    tap(layer_key);
+    tap(a);
+    tap(a);
+
+    EXPECT_THAT(received, ElementsAre("KC_C", "KC_A"));
+}
+
+INSTANTIATE_TEST_SUITE_P(
+    BwpoLayers, CompletingLayers,
+    testing::Values(
+        CompletingLayer{"BwpoFunction", _BWPO, _FUNCTION, _BWPO_FUNCTION},
+        CompletingLayer{"BwpoNavNum", _BWPO, _NAVNUM, _BWPO_NAVNUM},
+        CompletingLayer{"QNavNum", _QWERTY, _NAVNUM, _Q_NAVNUM},
+        CompletingLayer{"BfaNavNum", _BWPO_FOR_AZERTY, _NAVNUM,
+                        _BFA_NAVNUM}),
+    [](const testing::TestParamInfo<CompletingLayer> &info) {
+        return info.param.name;
+    });
