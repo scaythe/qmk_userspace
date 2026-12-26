@@ -128,7 +128,9 @@ xkb_symbols "common" {
     // Slash without AltGr, so that Ctrl with this key gives the Ctrl+/ shortcuts
     key <LSGT> { [ slash ] };
 
-    // Comma on the keypad comma key, to which the keypad symbols of xkb give a
-    // dot
-    key <KPPT> { [ KP_Separator ] };
+    // Comma and dot on their keypad keys, on the levels without and with Num
+    // Lock. The keypad symbols of xkb give a dot on the comma key, and Delete on
+    // the dot key without Num Lock.
+    key <KPPT> { [ KP_Separator, KP_Separator ] };
+    key <KPDL> { [ KP_Decimal, KP_Decimal ] };
 };
