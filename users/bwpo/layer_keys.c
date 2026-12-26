@@ -36,11 +36,17 @@ static uint8_t     layer_key_count = 0;
 // Layers that the layer keys turned on
 static layer_state_t applied_layers = 0;
 
+// Layers that stay on without a layer key, until the lock ends
+static layer_state_t locked_layers = 0;
+
+static void         press_layer_lock_key(void);
+static void         lock_layers(void);
 static layer_key_t *find_latched_layer_key(void);
 static bool    process_other_key(uint16_t keycode, keyrecord_t *record);
 static void    press_layer_key(uint16_t keycode, keypos_t position);
 static uint8_t get_key_layer(uint16_t keycode);
 static void    release_layer_key(keypos_t position);
+static bool    is_latched_or_locked_layer(uint8_t layer);
 static bool    is_latched_layer(uint8_t layer);
 static void    use_layer_keys(void);
 static void    use_layer_key(layer_key_t *key);
@@ -54,6 +60,10 @@ static void          apply_layer_keys(void);
 static layer_state_t get_layer_keys_state(void);
 
 bool process_layer_keys(uint16_t keycode, keyrecord_t *record) {
+    if (keycode == LAYER_LOCK) {
+        if (record->event.pressed) press_layer_lock_key();
+        return false;
+    }
     if (!is_layer_key(keycode)) return process_other_key(keycode, record);
     if (record->event.pressed)
         press_layer_key(keycode, record->event.key);
@@ -61,6 +71,25 @@ bool process_layer_keys(uint16_t keycode, keyrecord_t *record) {
         release_layer_key(record->event.key);
     return false;
 }
+
+static void press_layer_lock_key(void) {
+    if (locked_layers == 0)
+        lock_layers();
+    else
+        locked_layers = 0;
+    apply_layer_keys();
+}
+
+// The lock replaces the latches, and the layer keys still held start none
+// on their release
+static void lock_layers(void) {
+    locked_layers = get_layer_keys_state();
+    use_layer_keys();
+    remove_latched_layer_keys();
+    layers_locked_keymap();
+}
+
+__attribute__((weak)) void layers_locked_keymap(void) {}
 
 // An action key uses all the latched layers together
 void end_used_latched_layers(void) {
@@ -98,8 +127,9 @@ static void press_layer_key(uint16_t keycode, keypos_t position) {
         .layer     = layer,
         .can_latch = is_latch_layer_key(keycode),
     };
-    start_latching(&key.latching, is_latched_layer(layer));
+    start_latching(&key.latching, is_latched_or_locked_layer(layer));
     remove_latched_layer_keys();
+    locked_layers = 0;
     add_layer_key(key);
     apply_layer_keys();
 }
@@ -118,6 +148,11 @@ static void release_layer_key(keypos_t position) {
     else
         remove_layer_key(key);
     apply_layer_keys();
+}
+
+static bool is_latched_or_locked_layer(uint8_t layer) {
+    return is_latched_layer(layer) ||
+           (locked_layers & (layer_state_t)1 << layer) != 0;
 }
 
 static bool is_latched_layer(uint8_t layer) {
@@ -182,7 +217,7 @@ static void remove_layer_key(const layer_key_t *key) {
 }
 
 static void apply_layer_keys(void) {
-    layer_state_t layers = get_layer_keys_state();
+    layer_state_t layers = get_layer_keys_state() | locked_layers;
     if (layers == applied_layers) return;
     layer_state_set((layer_state & ~applied_layers) | layers);
     applied_layers = layers;

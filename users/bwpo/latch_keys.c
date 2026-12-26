@@ -56,5 +56,5 @@ bool is_latch_expired(const latch_t *latch) {
 
 bool is_action_key(uint16_t keycode) {
     return !IS_MODIFIER_KEYCODE(keycode) && !is_latch_mod_key(keycode) &&
-           !is_layer_key(keycode);
+           !is_layer_key(keycode) && keycode != LAYER_LOCK;
 }

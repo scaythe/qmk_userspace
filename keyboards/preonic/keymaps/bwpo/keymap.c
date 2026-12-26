@@ -146,7 +146,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * ,-----------------------------------------------------------------------------------.
  * |      |      |      |      |      |      |      |      |      |      |      |      |
  * |------+------+------+------+------+------+------+------+------+------+------+------|
- * |      |  Esc | Home |  Up  |  End | PgUp |   /  |   7  |   8  |   9  | XXXX |      |
+ * |      |  Esc | Home |  Up  |  End | PgUp |   /  |   7  |   8  |   9  |NavLck|      |
  * |------+------+------+------+------+-------------+------+------+------+------+------|
  * |      |SelAll| Left | Down |Right | PgDn |   -  |   4  |   5  |   6  |   0  |      |
  * |------+------+------+------+------+------|------+------+------+------+------+------|
@@ -156,11 +156,11 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * `-----------------------------------------------------------------------------------'
  */
 [_NAVNUM] = LAYOUT_preonic_grid( \
-  _______, _______,    _______, _______, _______, _______, _______, _______, _______, _______, _______, _______, \
-  _______, KC_ESC,     KC_HOME, KC_UP,   KC_END,  KC_PGUP, KC_MINS, KC_7,    KC_8,    KC_9,    XXXXXXX, _______, \
-  _______, SELECT_ALL, KC_LEFT, KC_DOWN, KC_RGHT, KC_PGDN, KC_C,    KC_4,    KC_5,    KC_6,    KC_0,    _______, \
-  _______, KC_UNDO,    KC_CUT,  KC_COPY, KC_PSTE, KC_AGIN, KC_DOT,  KC_1,    KC_2,    KC_3,    KC_N,    _______, \
-  _______, _______,    _______, _______, _______, _______, _______, _______, _______, _______, _______, _______  \
+  _______, _______,    _______, _______, _______, _______, _______, _______, _______, _______, _______,    _______, \
+  _______, KC_ESC,     KC_HOME, KC_UP,   KC_END,  KC_PGUP, KC_MINS, KC_7,    KC_8,    KC_9,    LAYER_LOCK, _______, \
+  _______, SELECT_ALL, KC_LEFT, KC_DOWN, KC_RGHT, KC_PGDN, KC_C,    KC_4,    KC_5,    KC_6,    KC_0,       _______, \
+  _______, KC_UNDO,    KC_CUT,  KC_COPY, KC_PSTE, KC_AGIN, KC_DOT,  KC_1,    KC_2,    KC_3,    KC_N,       _______, \
+  _______, _______,    _______, _______, _______, _______, _______, _______, _______, _______, _______,    _______  \
 ),
 
 /* bwpo NavNum
@@ -303,7 +303,8 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 #ifdef AUDIO_ENABLE
 // Plays a note when a NavNum, Function, Adjust or symbol layer is
 // activated, or when a modifier is latched, and a low note when it ends.
-// When the latches expire, a C is followed by a low C.
+// When the latches expire, a C is followed by a low C. When layers are
+// locked, a C is followed by a G.
 //
 // The notes stay at or below C5. With the dac_basic driver, B5 froze the
 // keyboard after a few songs, while B4 played more than eighty times.
@@ -324,6 +325,7 @@ static float adjust_on_song[][2]   = SONG(S__NOTE(_C5));
 static float off_song[][2]         = SONG(S__NOTE(_C3));
 
 static float latches_expired_song[][2] = SONG(S__NOTE(_C4), S__NOTE(_C3));
+static float layers_locked_song[][2]   = SONG(S__NOTE(_C4), S__NOTE(_G4));
 
 static void play_layer_song(layer_state_t state);
 static bool layers_turned_on(layer_state_t before, layer_state_t after,
@@ -354,6 +356,10 @@ static void play_layer_song(layer_state_t state) {
 // the same song
 void latched_layers_expired_keymap(void) {
     PLAY_SONG(latches_expired_song);
+}
+
+void layers_locked_keymap(void) {
+    PLAY_SONG(layers_locked_song);
 }
 
 // A modifier that is latched plays its note, and the end of a latch plays

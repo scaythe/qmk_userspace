@@ -64,7 +64,8 @@ bind Lock to locking the session.
   right hand. The correct keycodes for the `/`, `-`, `,` and `.` keys next to
   the digits depend on the keyboard layout of the host, so each base layer has
   its own version of these four keys. The BWPO A layer also has its own digit
-  keys, because AZERTY types digits with Shift
+  keys, because AZERTY types digits with Shift. The Nav Lock key keeps NavNum on
+  without a held key, as the [Layer keys](#layer-keys) section describes
 - The Function key activates the Function layer, which holds F1 to F13 and keys
   such as Print Screen. On the BWPO base layer, the Function layer also holds
   the accented letters and the editing shortcuts of `bwpo(ortho)`
@@ -81,7 +82,7 @@ Ctrl with the keys of the `bwpo(ortho)` keyboard layout.
 The keys of the keymaps are of two kinds:
 
 - Modifier keys change what the next keys do: the regular modifiers, such as
-  GUI, the latch modifier keys and the layer keys
+  GUI, the latch modifier keys, the layer keys and the Nav Lock key
 - Action keys are all the other keys
 
 The NavNum, Function and Symbol keys are latch layer keys, and Shift, Ctrl, Alt
@@ -117,9 +118,16 @@ MO keys, whose tap latches nothing:
   usual effect
 - A tap on a latch layer key does nothing when a held key already applies its
   layer
+- `LAYER_LOCK`, the Nav Lock key of the NavNum layer, locks the held and latched
+  layers, which then stay on after the release of their keys, for any number of
+  action keys and without a time limit. A press on `LAYER_LOCK` or on any layer
+  key ends the lock. Tapping the key of a locked layer unlocks this layer
+  without latching it
 
 A keymap can define a `latched_layers_expired_keymap` function. The userspace
-calls it when the latched layers end after `LATCH_TIMEOUT`.
+calls it when the latched layers end after `LATCH_TIMEOUT`. A keymap can also
+define a `layers_locked_keymap` function, which the userspace calls when
+`LAYER_LOCK` locks layers.
 
 ## Latch modifiers
 

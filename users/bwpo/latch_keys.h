@@ -51,6 +51,6 @@ void end_latch(latch_t *latch);
 bool is_latch_expired(const latch_t *latch);
 
 // Modifier keys change what the next keys do: the regular modifiers, the
-// latch modifier keys and the layer keys. All the other keys are action
-// keys.
+// latch modifier keys, the layer keys and LAYER_LOCK. All the other keys
+// are action keys.
 bool is_action_key(uint16_t keycode);

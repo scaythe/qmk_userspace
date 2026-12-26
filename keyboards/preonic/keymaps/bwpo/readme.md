@@ -44,5 +44,6 @@ and off.
 The keyboard plays a note when a NavNum, Function, Adjust or symbol layer is
 activated, or when a modifier is latched, with a different note for each layer
 and each modifier. When a layer or a latched modifier ends, the keyboard plays a
-low C. When the latches expire, it plays a C, then a low C. The Audio key of the
-Adjust layer turns the audio on or off.
+low C. When the latches expire, it plays a C, then a low C. When layers are
+locked, it plays a C, then a G. The Audio key of the Adjust layer turns the
+audio on or off.

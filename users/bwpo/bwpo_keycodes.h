@@ -44,6 +44,9 @@ enum bwpo_keycodes {
     LATCH_LAYER_KEYCODES_START = LATCH_MOD_KEYCODES_END,
     // First keycode after the latch layer keys
     LATCH_LAYER_KEYCODES_END = LATCH_LAYER_KEYCODES_START + MAX_LAYER,
+
+    // Locks the layers of the layer keys, as layer_keys.h describes
+    LAYER_LOCK = LATCH_LAYER_KEYCODES_END,
 };
 
 // The latch layer key of a layer

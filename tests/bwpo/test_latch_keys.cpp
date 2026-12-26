@@ -251,6 +251,97 @@ TEST_F(LatchKeys, SecondKeyTappedAcrossReleaseOfFirstLatches) {
     EXPECT_THAT(received, ElementsAre("RALT(KC_A)", "RALT(KC_B)", "KC_C"));
 }
 
+class LockedLayers : public LatchKeys {
+   protected:
+    KeymapKey navnum   = KeymapKey(_HOST, 0, 0, NAVNUM);
+    KeymapKey function = KeymapKey(_HOST, 1, 0, FUNCTION);
+    KeymapKey shift    = KeymapKey(_HOST, 2, 0, LA_LSFT);
+    KeymapKey lock     = KeymapKey(_HOST, 3, 0, KC_P);
+    KeymapKey a        = KeymapKey(_HOST, 4, 0, KC_A);
+
+    void SetUp() override {
+        LatchKeys::SetUp();
+        set_keymap({navnum, function, shift, lock, a,
+                    KeymapKey(_NAVNUM, 0, 0, KC_TRNS),
+                    KeymapKey(_NAVNUM, 1, 0, KC_TRNS),
+                    KeymapKey(_NAVNUM, 2, 0, KC_TRNS),
+                    KeymapKey(_NAVNUM, 3, 0, LAYER_LOCK),
+                    KeymapKey(_NAVNUM, 4, 0, KC_1),
+                    KeymapKey(_FUNCTION, 0, 0, KC_TRNS),
+                    KeymapKey(_FUNCTION, 1, 0, KC_TRNS),
+                    KeymapKey(_FUNCTION, 2, 0, KC_TRNS),
+                    KeymapKey(_FUNCTION, 3, 0, KC_TRNS),
+                    KeymapKey(_FUNCTION, 4, 0, KC_F1)});
+    }
+
+    // The keyboard keeps the lock from one test to the next
+    void TearDown() override {
+        if (layer_state_is(_NAVNUM)) tap(lock);
+        LatchKeys::TearDown();
+    }
+};
+
+TEST_F(LockedLayers, LatchedLayerStaysOnWhenLocked) {
+    tap(navnum);
+    tap(lock);
+    tap(a);
+    idle_for(LATCH_TIMEOUT);
+    tap(a);
+
+    EXPECT_THAT(received, ElementsAre("KC_1", "KC_1"));
+}
+
+TEST_F(LockedLayers, HeldLayerStaysOnWhenLocked) {
+    press(navnum);
+    tap(lock);
+    release(navnum);
+    tap(a);
+    tap(a);
+
+    EXPECT_THAT(received, ElementsAre("KC_1", "KC_1"));
+}
+
+TEST_F(LockedLayers, LayerLockEndsLock) {
+    tap(navnum);
+    tap(lock);
+    tap(a);
+    tap(lock);
+    tap(a);
+
+    EXPECT_THAT(received, ElementsAre("KC_1", "KC_A"));
+}
+
+TEST_F(LockedLayers, KeyOfLockedLayerEndsLockWithoutLatching) {
+    tap(navnum);
+    tap(lock);
+    tap(a);
+    tap(navnum);
+    tap(a);
+
+    EXPECT_THAT(received, ElementsAre("KC_1", "KC_A"));
+}
+
+TEST_F(LockedLayers, KeyOfAnotherLayerEndsLockAndLatches) {
+    tap(navnum);
+    tap(lock);
+    tap(a);
+    tap(function);
+    tap(a);
+    tap(a);
+
+    EXPECT_THAT(received, ElementsAre("KC_1", "KC_F1", "KC_A"));
+}
+
+TEST_F(LockedLayers, LayerLockKeepsLatchedModifier) {
+    tap(shift);
+    tap(navnum);
+    tap(lock);
+    tap(a);
+    tap(a);
+
+    EXPECT_THAT(received, ElementsAre("S(KC_1)", "KC_1"));
+}
+
 // A layer that completes another layer on a base layer
 struct CompletingLayer {
     std::string name;

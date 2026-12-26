@@ -13,8 +13,8 @@
  */
 
 // Layer keys are the LA_LAYER keys of bwpo_keycodes.h and the MO keys of
-// the keymap. These functions handle them in place of QMK, as readme.md
-// describes.
+// the keymap, and LAYER_LOCK locks their layers. These functions handle
+// them in place of QMK, as readme.md describes.
 
 #pragma once
 
@@ -28,3 +28,6 @@ void end_expired_latched_layers(void);
 // Called when the latched layers end after LATCH_TIMEOUT. By default, it
 // does nothing.
 void latched_layers_expired_keymap(void);
+
+// Called when LAYER_LOCK locks layers. By default, it does nothing.
+void layers_locked_keymap(void);
