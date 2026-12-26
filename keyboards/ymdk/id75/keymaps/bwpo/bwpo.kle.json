@@ -278,11 +278,11 @@
         "F2",
         "F3",
         "F4",
-        "Lock",
+        "Print Scr",
         "Page Up",
         "Insert",
         "Home",
-        "Print Scr",
+        "",
         "Ô",
         "",
         "Ù",
@@ -298,11 +298,11 @@
             "n": true
         },
         "F8",
-        "Play Pause",
+        "Insert",
         "Page Down",
         "Up",
         "End",
-        "Insert",
+        "Play Pause",
         {
             "n": true
         },

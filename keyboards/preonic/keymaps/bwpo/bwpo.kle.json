@@ -221,8 +221,8 @@
         "F2",
         "F3",
         "F4",
-        "Lock",
         "Print Scr",
+        "",
         "Ô",
         "",
         "Ù",
@@ -238,8 +238,8 @@
             "n": true
         },
         "F8",
-        "Play Pause",
         "Insert",
+        "Play Pause",
         {
             "n": true
         },
